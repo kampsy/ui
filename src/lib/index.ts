@@ -53,6 +53,13 @@ export { default as Error } from "./error/error.svelte"
 // Input
 export * from "./input/index.js"
 
+// Image
+export { default as Image } from "./image/image.svelte"
+export type { ImageFit, ImageProps, ImageSize } from "./image/types.js"
+
+// Layout
+export * as Layout from "./layout/index.js"
+
 // Keyboard Input
 export * as Kbd from "./keyboardInput/index.js"
 

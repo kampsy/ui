@@ -28,6 +28,7 @@
 		"format": "oxfmt",
 		"test:integration": "playwright test",
 		"test:unit": "vitest",
+		"generate:a2ui-catalog": "node scripts/generate-a2ui-catalog.mjs",
 		"prepare": "husky"
 	},
 	"exports": {
@@ -39,6 +40,10 @@
 			"types": "./dist/icons/index.d.ts",
 			"svelte": "./dist/icons/index.js"
 		},
+		"./a2ui": {
+			"types": "./dist/a2ui/index.d.ts",
+			"svelte": "./dist/a2ui/index.js"
+		},
 		"./theme.css": "./src/theme.css"
 	},
 	"files": [
@@ -48,7 +53,13 @@
 		"!dist/**/*.spec.*"
 	],
 	"peerDependencies": {
+		"@a2ui/web_core": "^0.17.0",
 		"svelte": "^5.45.6"
+	},
+	"peerDependenciesMeta": {
+		"@a2ui/web_core": {
+			"optional": true
+		}
 	},
 	"lint-staged": {
 		"*.{js,ts,svelte,json,md,css,html}": [
@@ -59,6 +70,7 @@
 		]
 	},
 	"devDependencies": {
+		"@a2ui/web_core": "^0.17.0",
 		"@playwright/test": "^1.62.0",
 		"@semantic-release/exec": "^6.0.3",
 		"@sveltejs/adapter-vercel": "^6.3.4",
@@ -87,7 +99,6 @@
 	"svelte": "./dist/index.js",
 	"types": "./dist/index.d.ts",
 	"type": "module",
-	"packageManager": "pnpm@11.7.0",
 	"keywords": [
 		"ui",
 		"components",

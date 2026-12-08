@@ -1,0 +1,89 @@
+export const a2uiInstall = `pnpm add kampsy-ui @a2ui/web_core`
+
+export const a2uiProcessor = `
+<script lang="ts">
+	import { createA2UIProcessor } from "kampsy-ui/a2ui"
+
+	const processor = createA2UIProcessor({
+		outboundListener: message => sendToAgent(message),
+		unifiedOutbound: true,
+	})
+
+	const capabilities = processor.getRendererCapabilities({ versions: ["1.0"] })
+</script>`
+
+export const a2uiCreateSurfaceJson = `{
+	"version": "1.0",
+	"createSurface": {
+		"surfaceId": "kampsyContact",
+		"catalogId": "https://ui.kampsy.xyz/a2ui/v1/catalog.json",
+		"components": [
+			{ "id": "root", "component": "Card", "child": "form" },
+			{
+				"id": "form",
+				"component": "Column",
+				"children": ["title", "name", "subscribe", "submit"]
+			},
+			{ "id": "title", "component": "Text", "text": "A2UI, rendered with kampsy-ui" },
+			{
+				"id": "name",
+				"component": "TextField",
+				"label": "Your name",
+				"placeholder": "Enter your name",
+				"value": { "@path": "/name" }
+			},
+			{
+				"id": "subscribe",
+				"component": "CheckBox",
+				"label": "Send me product updates",
+				"value": { "@path": "/subscribe" }
+			},
+			{ "id": "submitLabel", "component": "Text", "text": "Submit" },
+			{
+				"id": "submit",
+				"component": "Button",
+				"child": "submitLabel",
+				"variant": "primary",
+				"action": {
+					"event": {
+						"name": "contactSubmitted",
+						"context": {
+							"name": { "@path": "/name" },
+							"subscribe": { "@path": "/subscribe" }
+						}
+					}
+				}
+			}
+		],
+		"dataModel": {
+			"name": "",
+			"subscribe": false
+		}
+	}
+}`
+
+export const a2uiSurface = `
+// rawMessage is one JSON envelope received from your SSE/WebSocket transport.
+processor.processMessages(JSON.parse(rawMessage))
+
+// Render the surface created by the message.
+<Renderer {processor} surfaceId="kampsyContact" />`
+
+export const a2uiBindings = `
+{
+	id: "name",
+	component: "TextField",
+	label: "Your name",
+	value: { "@path": "/name" },
+},
+{
+	id: "submit",
+	component: "Button",
+	child: "submitLabel",
+	action: {
+		event: {
+			name: "contactSubmitted",
+			context: { name: { "@path": "/name" } },
+		},
+	},
+}`

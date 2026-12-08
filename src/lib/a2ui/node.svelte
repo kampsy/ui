@@ -1,0 +1,314 @@
+<script lang="ts">
+	import {
+		isWritable,
+		ResolvedBinding,
+		sanitizeMediaUrl,
+		type ComponentNode,
+		type WritableBinding,
+	} from "@a2ui/web_core"
+	import Button from "$lib/button/button.svelte"
+	import Checkbox from "$lib/checkbox/checkbox.svelte"
+	import Image from "$lib/image/image.svelte"
+	import * as Layout from "$lib/layout/index.js"
+	import type { LayoutAlign, LayoutJustify } from "$lib/layout/types.js"
+	import Input from "$lib/input/input.svelte"
+	import Text from "$lib/text/text.svelte"
+	import { SignalReader } from "./signal-reader.js"
+	import A2UINode from "./node.svelte"
+
+	interface Props {
+		node: ComponentNode
+		/** A child Text node inherits its parent Button's foreground color. */
+		inheritTextColor?: boolean
+	}
+
+	interface ImageOption {
+		url: unknown
+		description?: unknown
+		fit?: string
+		variant?: string
+	}
+
+	interface ResolvedAccessibility {
+		label?: string
+		description?: string
+		live?: "off" | "polite" | "assertive"
+		hidden: boolean
+	}
+
+	let { node, inheritTextColor = false }: Props = $props()
+	let nodePropsReader = $derived(new SignalReader(node.props))
+	let nodeProps: Record<string, unknown> = $derived(nodePropsReader.current)
+
+	function resolved<T>(value: T | ResolvedBinding<T> | unknown): T | undefined {
+		if (value instanceof ResolvedBinding) return value.value as T
+		return value as T | undefined
+	}
+
+	function textValue(value: unknown): string {
+		const result = resolved(value)
+		return typeof result === "string" ? result : ""
+	}
+
+	function childNode(value: unknown): ComponentNode | undefined {
+		if (typeof value === "object" && value !== null && "type" in value && "props" in value) {
+			return value as ComponentNode
+		}
+		return undefined
+	}
+
+	function childNodes(value: unknown): ComponentNode[] {
+		return Array.isArray(value)
+			? value.map(childNode).filter((child): child is ComponentNode => child !== undefined)
+			: []
+	}
+
+	function writeBinding(binding: unknown, value: unknown) {
+		if (binding instanceof ResolvedBinding && isWritable(binding)) {
+			;(binding as WritableBinding<unknown>).set(value)
+		}
+	}
+
+	function runAction(value: unknown) {
+		if (typeof value === "function") {
+			void (value as () => unknown)()
+		}
+	}
+
+	function accessibilityAttributes(): ResolvedAccessibility | undefined {
+		const accessibility = (nodeProps["@accessibility"] ?? nodeProps.accessibility) as
+			| Record<string, unknown>
+			| undefined
+		if (!accessibility) return undefined
+
+		return {
+			label: textValue(accessibility.label),
+			description: textValue(accessibility.description),
+			live: liveValue(resolved(accessibility.live)),
+			hidden: resolved(accessibility.hidden) === true,
+		}
+	}
+
+	function liveValue(value: unknown): "off" | "polite" | "assertive" | undefined {
+		return value === "off" || value === "polite" || value === "assertive" ? value : undefined
+	}
+
+	function imageFit(value: unknown): "contain" | "cover" | "fill" | "none" | "scale-down" {
+		if (
+			value === "contain" ||
+			value === "cover" ||
+			value === "none" ||
+			value === "scaleDown"
+		) {
+			return value === "scaleDown" ? "scale-down" : value
+		}
+		return "fill"
+	}
+
+	function imageSize(
+		value: unknown,
+	): "icon" | "avatar" | "small" | "medium" | "large" | "header" {
+		if (value === "icon" || value === "avatar" || value === "header") return value
+		if (value === "smallFeature") return "small"
+		if (value === "largeFeature") return "large"
+		return "medium"
+	}
+
+	function layoutAlign(value: unknown): LayoutAlign {
+		return value === "start" || value === "center" || value === "end" ? value : "stretch"
+	}
+
+	function layoutJustify(value: unknown): LayoutJustify {
+		if (value === "center" || value === "end") return value
+		if (value === "spaceBetween" || value === "stretch") return "space-between"
+		if (value === "spaceAround") return "space-around"
+		if (value === "spaceEvenly") return "space-evenly"
+		return "start"
+	}
+
+	function validationError(): string | undefined {
+		const errors = nodeProps.validationErrors
+		return Array.isArray(errors) && typeof errors[0] === "string" ? errors[0] : undefined
+	}
+
+	const inputId = $props.id()
+	let accessibility = $derived(accessibilityAttributes())
+	let a11yLabel = $derived(accessibility?.label || undefined)
+	let a11yDescription = $derived(accessibility?.description || undefined)
+</script>
+
+{#snippet renderChild(child: ComponentNode | undefined, inheritColor: boolean)}
+	{#if child}
+		<A2UINode node={child} inheritTextColor={inheritColor} />
+	{/if}
+{/snippet}
+
+{#snippet renderChildren(children: ComponentNode[])}
+	{#each children as child (child.instanceId)}
+		<A2UINode node={child} {inheritTextColor} />
+	{/each}
+{/snippet}
+
+{#snippet renderListChildren(children: ComponentNode[])}
+	{#each children as child (child.instanceId)}
+		<div role="listitem">
+			<A2UINode node={child} {inheritTextColor} />
+		</div>
+	{/each}
+{/snippet}
+
+{#if accessibility?.hidden}
+	<div hidden aria-hidden="true"></div>
+{:else if node.state !== "resolved"}
+	<div role="status" class="text-kui-light-gray-700 dark:text-kui-dark-gray-700">
+		Component is loading or unavailable.
+	</div>
+{:else if node.type === "Text"}
+	<span
+		role={a11yLabel ? "group" : undefined}
+		aria-label={a11yLabel}
+		{...{ "aria-description": a11yDescription }}
+		aria-live={accessibility?.live}
+	>
+		{#if inheritTextColor}
+			<span class="text-current">{textValue(nodeProps.text)}</span>
+		{:else}
+			<Text variant={nodeProps.variant === "caption" ? "label-12" : "copy-14"}>
+				{textValue(nodeProps.text)}
+			</Text>
+		{/if}
+	</span>
+{:else if node.type === "Image"}
+	{@const image = nodeProps as unknown as ImageOption}
+	{@const safeUrl = sanitizeMediaUrl(textValue(image.url))}
+	{#if safeUrl}
+		<Image
+			src={safeUrl}
+			alt={a11yLabel || textValue(image.description)}
+			fit={imageFit(image.fit)}
+			size={imageSize(image.variant)}
+			aria-description={a11yDescription}
+		/>
+	{/if}
+{:else if node.type === "Row"}
+	<Layout.Row
+		justify={layoutJustify(nodeProps.justify)}
+		align={layoutAlign(nodeProps.align)}
+		style={typeof nodeProps.weight === "number" ? `flex-grow:${nodeProps.weight}` : undefined}
+		role={a11yLabel ? "group" : undefined}
+		aria-label={a11yLabel}
+		aria-description={a11yDescription}
+		aria-live={accessibility?.live}
+	>
+		{@render renderChildren(childNodes(nodeProps.children))}
+	</Layout.Row>
+{:else if node.type === "Column"}
+	<Layout.Column
+		justify={layoutJustify(nodeProps.justify)}
+		align={layoutAlign(nodeProps.align)}
+		style={typeof nodeProps.weight === "number" ? `flex-grow:${nodeProps.weight}` : undefined}
+		role={a11yLabel ? "group" : undefined}
+		aria-label={a11yLabel}
+		aria-description={a11yDescription}
+		aria-live={accessibility?.live}
+	>
+		{@render renderChildren(childNodes(nodeProps.children))}
+	</Layout.Column>
+{:else if node.type === "List"}
+	<Layout.List
+		direction={nodeProps.direction === "horizontal" ? "horizontal" : "vertical"}
+		align={layoutAlign(nodeProps.align)}
+		style={typeof nodeProps.weight === "number" ? `flex-grow:${nodeProps.weight}` : undefined}
+		aria-label={a11yLabel}
+		aria-description={a11yDescription}
+		aria-live={accessibility?.live}
+	>
+		{@render renderListChildren(childNodes(nodeProps.children))}
+	</Layout.List>
+{:else if node.type === "Card"}
+	<Layout.Card
+		style={typeof nodeProps.weight === "number" ? `flex-grow:${nodeProps.weight}` : undefined}
+		role={a11yLabel ? "group" : undefined}
+		aria-label={a11yLabel}
+		aria-description={a11yDescription}
+		aria-live={accessibility?.live}
+	>
+		{@render renderChild(childNode(nodeProps.child), inheritTextColor)}
+	</Layout.Card>
+{:else if node.type === "Divider"}
+	<Layout.Divider
+		axis={nodeProps.axis === "vertical" ? "vertical" : "horizontal"}
+		aria-label={a11yLabel}
+		aria-description={a11yDescription}
+		aria-live={accessibility?.live}
+	/>
+{:else if node.type === "Button"}
+	<Button
+		variant={nodeProps.variant === "borderless"
+			? "tertiary"
+			: nodeProps.variant === "default"
+				? "secondary"
+				: "default"}
+		disabled={nodeProps.isValid === false}
+		aria-label={a11yLabel}
+		aria-description={a11yDescription}
+		onclick={() => runAction(nodeProps.action)}
+	>
+		{@render renderChild(childNode(nodeProps.child), true)}
+	</Button>
+{:else if node.type === "TextField"}
+	{@const fieldValue = resolved(nodeProps.value)}
+	{@const value = typeof fieldValue === "string" ? fieldValue : ""}
+	{@const label = textValue(nodeProps.label)}
+	{@const placeholder = textValue(nodeProps.placeholder)}
+	{@const error = validationError()}
+	{#if nodeProps.variant === "longText"}
+		<label class="flex w-full flex-col gap-2 text-sm" for={inputId}>
+			{label}
+			<textarea
+				id={inputId}
+				{value}
+				{placeholder}
+				aria-label={a11yLabel}
+				{...{ "aria-description": a11yDescription }}
+				aria-invalid={error ? "true" : undefined}
+				disabled={nodeProps.isValid === false}
+				class="border-kui-light-gray-400 bg-kui-light-bg text-kui-light-gray-1000 dark:border-kui-dark-gray-400 dark:bg-kui-dark-bg dark:text-kui-dark-gray-1000 min-h-24 w-full rounded-md border px-3 py-2"
+				oninput={event => writeBinding(nodeProps.value, event.currentTarget.value)}></textarea>
+			{#if error}<span class="text-kui-light-red-800 dark:text-kui-dark-red-800">{error}</span
+				>{/if}
+		</label>
+	{:else}
+		<Input
+			id={inputId}
+			{value}
+			{label}
+			{placeholder}
+			type={nodeProps.variant === "number"
+				? "number"
+				: nodeProps.variant === "obscured"
+					? "password"
+					: "text"}
+			{error}
+			disabled={nodeProps.isValid === false}
+			aria-label={a11yLabel}
+			aria-description={a11yDescription}
+			oninput={event => writeBinding(nodeProps.value, event.currentTarget.value)}
+		/>
+	{/if}
+{:else if node.type === "CheckBox"}
+	{@const checked = resolved(nodeProps.value) === true}
+	<Checkbox
+		{checked}
+		disabled={nodeProps.isValid === false}
+		aria-label={a11yLabel}
+		aria-description={a11yDescription}
+		onchange={event => writeBinding(nodeProps.value, event.currentTarget.checked)}
+	>
+		{textValue(nodeProps.label)}
+	</Checkbox>
+{:else}
+	<div role="status" class="text-kui-light-gray-700 dark:text-kui-dark-gray-700">
+		Unsupported kampsy A2UI component: {node.type}
+	</div>
+{/if}

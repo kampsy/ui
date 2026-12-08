@@ -10,6 +10,7 @@ export type ButtonShape = "square" | "circle" | "rounded"
  * Icon-only buttons should set `svgOnly`, a `shape`, and an accessible name.
  */
 export interface ButtonProps extends Omit<HTMLButtonAttributes, "prefix"> {
+	"aria-description"?: string
 	buttonElement?: HTMLButtonElement
 	class?: ClassValue
 	shape?: ButtonShape

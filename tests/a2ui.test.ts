@@ -1,0 +1,38 @@
+import { expect, test } from "@playwright/test"
+
+test("renders an interactive A2UI v1.0 surface with kampsy components", async ({ page }) => {
+	await page.goto("/a2ui", { waitUntil: "domcontentloaded" })
+
+	await expect(page.getByRole("heading", { name: "A2UI" })).toBeVisible()
+	const installCopyButton = page.getByRole("button", { name: "Copy to clipboard" }).first()
+	await expect(installCopyButton).toBeVisible()
+	await installCopyButton.click()
+	await expect(page.getByRole("button", { name: "Copied" })).toBeVisible()
+
+	const submitButton = page.getByRole("button", { name: "Submit" })
+	const buttonLabel = submitButton.locator(".text-current")
+	await expect(buttonLabel).toBeVisible()
+
+	const expectLabelToInheritButtonColor = async () => {
+		const colors = await submitButton.evaluate(element => {
+			const label = element.querySelector<HTMLElement>(".text-current")
+			return {
+				button: getComputedStyle(element).color,
+				label: label ? getComputedStyle(label).color : undefined,
+			}
+		})
+		expect(colors.label).toBe(colors.button)
+	}
+
+	await expectLabelToInheritButtonColor()
+	await page.locator('label[for^="theme-switch-dark-"]').click()
+	await expect.poll(() => page.locator("body").getAttribute("class")).toContain("dark")
+	await expectLabelToInheritButtonColor()
+
+	await expect(page.getByLabel("Your name")).toBeVisible()
+	await page.getByLabel("Your name").fill("Grace")
+	await page.getByText("Send me product updates", { exact: true }).click()
+	await submitButton.click()
+
+	await expect(page.getByTestId("last-action")).toHaveText("Last action: contactSubmitted")
+})

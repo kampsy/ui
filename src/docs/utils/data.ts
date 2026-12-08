@@ -47,6 +47,21 @@ export const asideData: Array<AsideT> = [
 	},
 	{
 		title: {
+			name: "integrations",
+		},
+		ul: [
+			{
+				name: "a2ui",
+				url: "/a2ui",
+				badge: {
+					name: "new",
+					variant: "green",
+				},
+			},
+		],
+	},
+	{
+		title: {
 			name: "components",
 		},
 		ul: [
