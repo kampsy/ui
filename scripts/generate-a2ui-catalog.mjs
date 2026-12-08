@@ -12,6 +12,7 @@ const components = [
 	"Button",
 	"TextField",
 	"CheckBox",
+	"ChoicePicker",
 ]
 
 const catalog = basicCatalog

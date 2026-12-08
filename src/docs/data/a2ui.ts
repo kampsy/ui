@@ -22,7 +22,7 @@ export const a2uiCreateSurfaceJson = `{
 			{
 				"id": "form",
 				"component": "Column",
-				"children": ["title", "name", "subscribe", "submit"]
+				"children": ["title", "name", "subscribe", "preference", "topics", "submit"]
 			},
 			{ "id": "title", "component": "Text", "text": "A2UI, rendered with kampsy-ui" },
 			{
@@ -38,6 +38,32 @@ export const a2uiCreateSurfaceJson = `{
 				"label": "Send me product updates",
 				"value": { "@path": "/subscribe" }
 			},
+			{
+				"id": "preference",
+				"component": "ChoicePicker",
+				"label": "Preferred contact method",
+				"variant": "mutuallyExclusive",
+				"options": [
+					{ "label": "Email", "value": "email" },
+					{ "label": "Phone", "value": "phone" },
+					{ "label": "SMS", "value": "sms" }
+				],
+				"value": { "@path": "/preference" }
+			},
+			{
+				"id": "topics",
+				"component": "ChoicePicker",
+				"label": "Topics",
+				"variant": "multipleSelection",
+				"displayStyle": "checkbox",
+				"filterable": true,
+				"options": [
+					{ "label": "Product", "value": "product" },
+					{ "label": "Engineering", "value": "engineering" },
+					{ "label": "Design", "value": "design" }
+				],
+				"value": { "@path": "/topics" }
+			},
 			{ "id": "submitLabel", "component": "Text", "text": "Submit" },
 			{
 				"id": "submit",
@@ -49,7 +75,9 @@ export const a2uiCreateSurfaceJson = `{
 						"name": "contactSubmitted",
 						"context": {
 							"name": { "@path": "/name" },
-							"subscribe": { "@path": "/subscribe" }
+							"subscribe": { "@path": "/subscribe" },
+							"preference": { "@path": "/preference" },
+							"topics": { "@path": "/topics" }
 						}
 					}
 				}
@@ -57,7 +85,9 @@ export const a2uiCreateSurfaceJson = `{
 		],
 		"dataModel": {
 			"name": "",
-			"subscribe": false
+			"subscribe": false,
+			"preference": ["email"],
+			"topics": ["product"]
 		}
 	}
 }`

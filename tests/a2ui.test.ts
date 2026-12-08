@@ -32,7 +32,27 @@ test("renders an interactive A2UI v1.0 surface with kampsy components", async ({
 	await expect(page.getByLabel("Your name")).toBeVisible()
 	await page.getByLabel("Your name").fill("Grace")
 	await page.getByText("Send me product updates", { exact: true }).click()
+
+	const choicePicker = page.locator('[data-a2ui-id="preference"]')
+	await expect(choicePicker.getByRole("radio", { name: "Email" })).toBeChecked()
+	await choicePicker.getByText("Phone", { exact: true }).click()
+	await expect(choicePicker.getByRole("radio", { name: "Phone" })).toBeChecked()
+
+	const topics = page.locator('[data-a2ui-id="topics"]')
+	const topicFilter = topics.getByRole("textbox", { name: "Filter Topics" })
+	await expect(topics.getByRole("checkbox", { name: "Product" })).toBeChecked()
+	await topicFilter.fill("des")
+	await expect(topics.getByRole("checkbox", { name: "Product" })).toHaveCount(0)
+	await topics.getByText("Design", { exact: true }).click()
+	await expect(topics.getByRole("checkbox", { name: "Design" })).toBeChecked()
+	await topicFilter.fill("")
+	await expect(topics.getByRole("checkbox", { name: "Product" })).toBeChecked()
+
 	await submitButton.click()
 
 	await expect(page.getByTestId("last-action")).toHaveText("Last action: contactSubmitted")
+	await expect(page.getByTestId("last-action-data")).toContainText('"preference":["phone"]')
+	await expect(page.getByTestId("last-action-data")).toContainText(
+		'"topics":["product","design"]',
+	)
 })

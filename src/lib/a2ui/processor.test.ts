@@ -25,7 +25,7 @@ describe("kampsy A2UI v1 catalog", () => {
 					{
 						id: "root",
 						component: "Column",
-						children: ["greeting", "name", "submitLabel", "submit"],
+						children: ["greeting", "name", "submitLabel", "submit", "preference"],
 					},
 					{ id: "greeting", component: "Text", text: { "@path": "/greeting" } },
 					{
@@ -41,8 +41,19 @@ describe("kampsy A2UI v1 catalog", () => {
 						child: "submitLabel",
 						action: { event: { name: "contactSubmitted" } },
 					},
+					{
+						id: "preference",
+						component: "ChoicePicker",
+						label: "Preferred contact method",
+						variant: "mutuallyExclusive",
+						options: [
+							{ label: "Email", value: "email" },
+							{ label: "Phone", value: "phone" },
+						],
+						value: { "@path": "/preference" },
+					},
 				],
-				dataModel: { greeting: "Welcome", name: "Ada" },
+				dataModel: { greeting: "Welcome", name: "Ada", preference: ["email"] },
 			},
 		})
 
@@ -53,7 +64,13 @@ describe("kampsy A2UI v1 catalog", () => {
 		const root = getValue(resolver.rootNode)
 		const children = getValue(root!.props).children as ComponentNode[]
 
-		expect(children.map(child => child.type)).toEqual(["Text", "TextField", "Text", "Button"])
+		expect(children.map(child => child.type)).toEqual([
+			"Text",
+			"TextField",
+			"Text",
+			"Button",
+			"ChoicePicker",
+		])
 		expect(getValue(children[0].props).text).toMatchObject({ value: "Welcome" })
 		const inputValue = getValue(children[1].props).value
 		expect(inputValue).toBeInstanceOf(WritableBinding)
@@ -63,6 +80,13 @@ describe("kampsy A2UI v1 catalog", () => {
 		const action = getValue(children[3].props).action as () => Promise<void>
 		await action()
 		expect(actionName).toBe("contactSubmitted")
+
+		const choice = getValue(children[4].props)
+		expect(choice.options).toHaveLength(2)
+		const preference = choice.value
+		expect(preference).toBeInstanceOf(WritableBinding)
+		;(preference as WritableBinding<string[]>).set(["phone"])
+		expect(surface!.dataModel.get("/preference")).toEqual(["phone"])
 
 		processor.processMessages({
 			version: "1.0",

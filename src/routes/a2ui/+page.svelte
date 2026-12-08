@@ -19,11 +19,13 @@
 	} from "../../docs/data/a2ui.js"
 
 	let lastAction = $state("")
+	let lastActionData = $state("")
 	const createSurfaceMessage = JSON.parse(a2uiCreateSurfaceJson)
 
 	const processor = createA2UIProcessor({
 		onAction: action => {
 			lastAction = action.name
+			lastActionData = JSON.stringify(action.context)
 		},
 	})
 
@@ -124,7 +126,7 @@
 		>
 			Use <code>createA2UIProcessor</code> to configure the catalog and
 			<code>Renderer</code> to display a surface by ID. This example keeps the live form interactive
-			so you can try a bound input, checkbox, and action.
+			so you can try a bound input, checkbox, choice picker, and action.
 		</p>
 		<div class="mt-4 xl:mt-7">
 			{#snippet demo()}
@@ -137,6 +139,7 @@
 					>
 						{lastAction ? `Last action: ${lastAction}` : "No action yet"}
 					</p>
+					<p data-testid="last-action-data" class="sr-only">{lastActionData}</p>
 				</div>
 			{/snippet}
 			{@render demoAndCode(demo, a2uiSurface)}
@@ -192,7 +195,7 @@
 		>
 			<li>Layout: Row, Column, List, Card, Divider</li>
 			<li>Content: Text, Image</li>
-			<li>Actions and forms: Button, TextField, CheckBox</li>
+			<li>Actions and forms: Button, TextField, CheckBox, ChoicePicker</li>
 		</ul>
 		<p
 			class="text-kui-light-gray-900 dark:text-kui-dark-gray-900 mt-4 text-[16px] leading-6 font-normal"

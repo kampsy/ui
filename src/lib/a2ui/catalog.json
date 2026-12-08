@@ -290,6 +290,71 @@
 					"required": ["component", "label", "value"]
 				}
 			]
+		},
+		"ChoicePicker": {
+			"type": "object",
+			"description": "A component that allows selecting one or more options from a list.",
+			"allOf": [
+				{
+					"$ref": "common_types.json#/$defs/Checkable"
+				},
+				{
+					"type": "object",
+					"properties": {
+						"component": {
+							"const": "ChoicePicker"
+						},
+						"label": {
+							"$ref": "common_types.json#/$defs/DynamicString",
+							"description": "The label for the group of options."
+						},
+						"variant": {
+							"type": "string",
+							"enum": ["multipleSelection", "mutuallyExclusive"],
+							"description": "A hint for how the choice picker should be displayed and behave.",
+							"default": "mutuallyExclusive"
+						},
+						"options": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"label": {
+										"$ref": "common_types.json#/$defs/DynamicString",
+										"description": "The text to display for this option."
+									},
+									"value": {
+										"type": "string",
+										"description": "The stable value associated with this option."
+									}
+								},
+								"required": ["label", "value"],
+								"additionalProperties": false
+							},
+							"description": "The list of available options to choose from."
+						},
+						"value": {
+							"$ref": "common_types.json#/$defs/DynamicStringList",
+							"description": "The list of currently selected values. This should be bound to a string array in the data model."
+						},
+						"displayStyle": {
+							"type": "string",
+							"enum": ["checkbox", "chips"],
+							"description": "The display style of the component.",
+							"default": "checkbox"
+						},
+						"filterable": {
+							"type": "boolean",
+							"description": "If true, displays a search input to filter the options.",
+							"default": false
+						},
+						"weight": {
+							"$ref": "#/$defs/Weight"
+						}
+					},
+					"required": ["component", "options", "value"]
+				}
+			]
 		}
 	},
 	"$defs": {
@@ -328,6 +393,9 @@
 				},
 				{
 					"$ref": "#/components/CheckBox"
+				},
+				{
+					"$ref": "#/components/ChoicePicker"
 				}
 			],
 			"discriminator": {

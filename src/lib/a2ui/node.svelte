@@ -8,10 +8,13 @@
 	} from "@a2ui/web_core"
 	import Button from "$lib/button/button.svelte"
 	import Checkbox from "$lib/checkbox/checkbox.svelte"
+	import ChoiceboxGroup from "$lib/choicebox/group.svelte"
+	import ChoiceboxItem from "$lib/choicebox/item.svelte"
 	import Image from "$lib/image/image.svelte"
 	import * as Layout from "$lib/layout/index.js"
 	import type { LayoutAlign, LayoutJustify } from "$lib/layout/types.js"
 	import Input from "$lib/input/input.svelte"
+	import SearchInput from "$lib/input/searchInput.svelte"
 	import Text from "$lib/text/text.svelte"
 	import { SignalReader } from "./signal-reader.js"
 	import A2UINode from "./node.svelte"
@@ -27,6 +30,12 @@
 		description?: unknown
 		fit?: string
 		variant?: string
+	}
+
+	interface ChoiceOption {
+		label: string
+		value: string
+		description?: string
 	}
 
 	interface ResolvedAccessibility {
@@ -126,6 +135,51 @@
 		return "start"
 	}
 
+	function choiceOptions(value: unknown): ChoiceOption[] {
+		const options = resolved(value)
+		if (!Array.isArray(options)) return []
+
+		return options.flatMap(option => {
+			if (typeof option !== "object" || option === null) return []
+			const entry = option as Record<string, unknown>
+			const optionValue = entry.value
+			if (typeof optionValue !== "string") return []
+			return [
+				{
+					label: textValue(entry.label),
+					value: optionValue,
+					description: textValue(entry.description) || undefined,
+				},
+			]
+		})
+	}
+
+	function stringList(value: unknown): string[] {
+		const current = resolved(value)
+		if (Array.isArray(current)) {
+			return current.filter((item): item is string => typeof item === "string")
+		}
+		return typeof current === "string" ? [current] : []
+	}
+
+	function writeChoice(binding: unknown, values: string[]) {
+		writeBinding(binding, values)
+	}
+
+	function handleChoiceChange(
+		value: string | Array<string>,
+		multiple: boolean,
+		binding: unknown,
+	) {
+		if (multiple) {
+			writeChoice(binding, Array.isArray(value) ? value : [value])
+			return
+		}
+
+		const selected = Array.isArray(value) ? value[0] : value
+		writeChoice(binding, selected ? [selected] : [])
+	}
+
 	function validationError(): string | undefined {
 		const errors = nodeProps.validationErrors
 		return Array.isArray(errors) && typeof errors[0] === "string" ? errors[0] : undefined
@@ -135,6 +189,18 @@
 	let accessibility = $derived(accessibilityAttributes())
 	let a11yLabel = $derived(accessibility?.label || undefined)
 	let a11yDescription = $derived(accessibility?.description || undefined)
+
+	let filterText = $state("")
+	let choiceLabel = $derived(textValue(nodeProps.label))
+	let choiceMultiple = $derived(nodeProps.variant === "multipleSelection")
+	let choiceSelected = $derived(stringList(nodeProps.value))
+	let choiceFilterable = $derived(resolved(nodeProps.filterable) === true)
+	let choiceOptionsList = $derived(choiceOptions(nodeProps.options))
+	let visibleChoiceOptions = $derived.by(() => {
+		const query = filterText.trim().toLowerCase()
+		if (!query) return choiceOptionsList
+		return choiceOptionsList.filter(option => option.label.toLowerCase().includes(query))
+	})
 </script>
 
 {#snippet renderChild(child: ComponentNode | undefined, inheritColor: boolean)}
@@ -307,6 +373,38 @@
 	>
 		{textValue(nodeProps.label)}
 	</Checkbox>
+{:else if node.type === "ChoicePicker"}
+	<div data-a2ui-component="ChoicePicker" data-a2ui-id={node.componentId} class="w-full">
+		{#if choiceFilterable}
+			<div class="mb-3">
+				<SearchInput
+					bind:value={filterText}
+					placeholder="Filter options"
+					aria-label={choiceLabel ? `Filter ${choiceLabel}` : "Filter options"}
+				/>
+			</div>
+		{/if}
+
+		<ChoiceboxGroup
+			type={choiceMultiple ? "checkbox" : "radio"}
+			label={choiceLabel || undefined}
+			showLabel={Boolean(choiceLabel)}
+			listClassName="flex-col gap-2"
+			value={choiceMultiple ? choiceSelected : (choiceSelected[0] ?? "")}
+			disabled={nodeProps.isValid === false}
+			aria-label={a11yLabel || choiceLabel || undefined}
+			{...{ "aria-description": a11yDescription }}
+			onchange={value => handleChoiceChange(value, choiceMultiple, nodeProps.value)}
+		>
+			{#each visibleChoiceOptions as option (option.value)}
+				<ChoiceboxItem
+					value={option.value}
+					title={option.label}
+					description={option.description}
+				/>
+			{/each}
+		</ChoiceboxGroup>
+	</div>
 {:else}
 	<div role="status" class="text-kui-light-gray-700 dark:text-kui-dark-gray-700">
 		Unsupported kampsy A2UI component: {node.type}
