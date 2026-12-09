@@ -22,7 +22,7 @@ export const a2uiCreateSurfaceJson = `{
 			{
 				"id": "form",
 				"component": "Column",
-				"children": ["title", "name", "subscribe", "preference", "topics", "submit"]
+				"children": ["title", "name", "subscribe", "preference", "topics", "budget", "launchDate", "submit"]
 			},
 			{ "id": "title", "component": "Text", "text": "A2UI, rendered with kampsy-ui" },
 			{
@@ -64,6 +64,22 @@ export const a2uiCreateSurfaceJson = `{
 				],
 				"value": { "@path": "/topics" }
 			},
+			{
+				"id": "budget",
+				"component": "Slider",
+				"label": "Monthly budget",
+				"min": 0,
+				"max": 1000,
+				"steps": 20,
+				"value": { "@path": "/budget" }
+			},
+			{
+				"id": "launchDate",
+				"component": "DateTimeInput",
+				"label": "Launch date",
+				"enableDate": true,
+				"value": { "@path": "/launchDate" }
+			},
 			{ "id": "submitLabel", "component": "Text", "text": "Submit" },
 			{
 				"id": "submit",
@@ -77,7 +93,9 @@ export const a2uiCreateSurfaceJson = `{
 							"name": { "@path": "/name" },
 							"subscribe": { "@path": "/subscribe" },
 							"preference": { "@path": "/preference" },
-							"topics": { "@path": "/topics" }
+							"topics": { "@path": "/topics" },
+							"budget": { "@path": "/budget" },
+							"launchDate": { "@path": "/launchDate" }
 						}
 					}
 				}
@@ -87,7 +105,9 @@ export const a2uiCreateSurfaceJson = `{
 			"name": "",
 			"subscribe": false,
 			"preference": ["email"],
-			"topics": ["product"]
+			"topics": ["product"],
+			"budget": 250,
+			"launchDate": "2026-12-08"
 		}
 	}
 }`

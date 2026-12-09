@@ -1,4 +1,7 @@
+import type { SliderStep } from "./types.js"
+
 const DECIMAL_PLACES_LIMIT = 10
+const FLOAT_PRECISION = 10
 
 interface SliderRange {
 	max: number
@@ -17,16 +20,26 @@ function decimalPlaces(value: number): number {
 	return Math.min(fraction?.length ?? 0, DECIMAL_PLACES_LIMIT)
 }
 
-function resolveRange(min: number, max: number, step: number): SliderRange {
-	const safeStep = Number.isFinite(step) && step > 0 ? step : 1
+function resolveRange(min: number, max: number, step: SliderStep): SliderRange {
+	const safeStep = step === "any" ? 0 : Number.isFinite(step) && step > 0 ? step : 1
 	const safeMin = Number.isFinite(min) ? min : 0
-	const candidateMax = Number.isFinite(max) ? max : safeMin + safeStep
-	const safeMax = candidateMax > safeMin ? candidateMax : safeMin + safeStep
+	const candidateMax = Number.isFinite(max) ? max : safeMin + (safeStep || 1)
+	const safeMax = candidateMax > safeMin ? candidateMax : safeMin + (safeStep || 1)
 
 	return { min: safeMin, max: safeMax, step: safeStep }
 }
 
-export function sliderPrecision(min: number, step: number): number {
+function clampValue(value: number, min: number, max: number): number {
+	const range = resolveRange(min, max, "any")
+	const candidate = Number.isFinite(value) ? value : range.min
+	const bounded = Math.min(range.max, Math.max(range.min, candidate))
+
+	return Number(bounded.toFixed(FLOAT_PRECISION))
+}
+
+export function sliderPrecision(min: number, step: SliderStep): number {
+	if (step === "any") return 0
+
 	return Math.max(decimalPlaces(min), decimalPlaces(step))
 }
 
@@ -34,8 +47,10 @@ export function snapSliderValue(
 	value: number,
 	min: number,
 	max: number,
-	step: number,
+	step: SliderStep,
 ): number {
+	if (step === "any") return clampValue(value, min, max)
+
 	const range = resolveRange(min, max, step)
 	const candidate = Number.isFinite(value) ? value : range.min
 	const bounded = Math.min(range.max, Math.max(range.min, candidate))
@@ -50,7 +65,7 @@ export function normalizeSliderValues(
 	values: number[] | undefined,
 	min: number,
 	max: number,
-	step: number,
+	step: SliderStep,
 ): number[] {
 	const source = Array.isArray(values)
 		? values.filter(value => Number.isFinite(value)).slice(0, 2)
@@ -74,7 +89,7 @@ export function updateSliderValue(
 	value: number,
 	min: number,
 	max: number,
-	step: number,
+	step: SliderStep,
 ): number[] {
 	const current = normalizeSliderValues(values, min, max, step)
 	const next = snapSliderValue(value, min, max, step)
@@ -91,7 +106,7 @@ export function sameSliderValues(first: number[], second: number[]): boolean {
 }
 
 export function sliderPercent(value: number, min: number, max: number): number {
-	const range = resolveRange(min, max, 1)
+	const range = resolveRange(min, max, "any")
 	const bounded = Math.min(range.max, Math.max(range.min, value))
 
 	return ((bounded - range.min) / (range.max - range.min)) * 100
@@ -101,7 +116,7 @@ export function sliderValueFromPercent(
 	percent: number,
 	min: number,
 	max: number,
-	step: number,
+	step: SliderStep,
 ): number {
 	const range = resolveRange(min, max, step)
 	const boundedPercent = Math.min(100, Math.max(0, percent))
@@ -116,8 +131,10 @@ export function closestSliderIndex(values: number[], value: number): number {
 	return Math.abs(value - values[0]) <= Math.abs(value - values[1]) ? 0 : 1
 }
 
-export function formatSliderValue(value: number, min: number, step: number): string {
+export function formatSliderValue(value: number, min: number, step: SliderStep): string {
 	if (!Number.isFinite(value)) return ""
+
+	if (step === "any") return `${Number(value.toFixed(FLOAT_PRECISION))}`
 
 	return value.toFixed(sliderPrecision(min, step))
 }

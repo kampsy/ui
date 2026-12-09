@@ -15,7 +15,14 @@
 	import type { LayoutAlign, LayoutJustify } from "$lib/layout/types.js"
 	import Input from "$lib/input/input.svelte"
 	import SearchInput from "$lib/input/searchInput.svelte"
+	import Slider from "$lib/slider/slider.svelte"
 	import Text from "$lib/text/text.svelte"
+	import {
+		dateTimeInputBound,
+		fromDateTimeInputValue,
+		resolveDateTimeMode,
+		toDateTimeInputValue,
+	} from "./datetime.js"
 	import { SignalReader } from "./signal-reader.js"
 	import A2UINode from "./node.svelte"
 
@@ -404,6 +411,65 @@
 				/>
 			{/each}
 		</ChoiceboxGroup>
+	</div>
+{:else if node.type === "Slider"}
+	{@const min =
+		typeof nodeProps.min === "number" && Number.isFinite(nodeProps.min) ? nodeProps.min : 0}
+	{@const max =
+		typeof nodeProps.max === "number" && Number.isFinite(nodeProps.max) && nodeProps.max > min
+			? nodeProps.max
+			: min + 100}
+	{@const sliderValue = resolved(nodeProps.value)}
+	{@const value =
+		typeof sliderValue === "number" && Number.isFinite(sliderValue) ? sliderValue : min}
+	{@const steps =
+		typeof nodeProps.steps === "number" &&
+		Number.isInteger(nodeProps.steps) &&
+		nodeProps.steps >= 1
+			? nodeProps.steps
+			: undefined}
+	<div
+		data-a2ui-component="Slider"
+		data-a2ui-id={node.componentId}
+		class="w-full"
+		style={typeof nodeProps.weight === "number" ? `flex-grow:${nodeProps.weight}` : undefined}
+	>
+		<Slider
+			label={textValue(nodeProps.label) || undefined}
+			value={[value]}
+			{min}
+			{max}
+			step={steps ? (max - min) / steps : "any"}
+			disabled={nodeProps.isValid === false}
+			aria-label={a11yLabel || undefined}
+			aria-description={a11yDescription}
+			onValueChange={values => writeBinding(nodeProps.value, values[0] ?? value)}
+		/>
+	</div>
+{:else if node.type === "DateTimeInput"}
+	{@const mode = resolveDateTimeMode(
+		resolved(nodeProps.enableDate),
+		resolved(nodeProps.enableTime),
+	)}
+	{@const dateTimeValue = toDateTimeInputValue(textValue(nodeProps.value), mode)}
+	<div
+		data-a2ui-component="DateTimeInput"
+		data-a2ui-id={node.componentId}
+		class="w-full"
+		style={typeof nodeProps.weight === "number" ? `flex-grow:${nodeProps.weight}` : undefined}
+	>
+		<Input
+			type={mode}
+			value={dateTimeValue}
+			label={textValue(nodeProps.label) || undefined}
+			min={dateTimeInputBound(resolved(nodeProps.min), mode)}
+			max={dateTimeInputBound(resolved(nodeProps.max), mode)}
+			disabled={nodeProps.isValid === false}
+			aria-label={a11yLabel}
+			aria-description={a11yDescription}
+			oninput={event =>
+				writeBinding(nodeProps.value, fromDateTimeInputValue(event.currentTarget.value, mode))}
+		/>
 	</div>
 {:else}
 	<div role="status" class="text-kui-light-gray-700 dark:text-kui-dark-gray-700">

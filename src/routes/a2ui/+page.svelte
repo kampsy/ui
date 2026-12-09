@@ -126,7 +126,7 @@
 		>
 			Use <code>createA2UIProcessor</code> to configure the catalog and
 			<code>Renderer</code> to display a surface by ID. This example keeps the live form interactive
-			so you can try a bound input, checkbox, choice picker, and action.
+			so you can try a bound input, checkbox, choice picker, slider, date input, and action.
 		</p>
 		<div class="mt-4 xl:mt-7">
 			{#snippet demo()}
@@ -195,7 +195,9 @@
 		>
 			<li>Layout: Row, Column, List, Card, Divider</li>
 			<li>Content: Text, Image</li>
-			<li>Actions and forms: Button, TextField, CheckBox, ChoicePicker</li>
+			<li>
+				Actions and forms: Button, TextField, CheckBox, ChoicePicker, Slider, DateTimeInput
+			</li>
 		</ul>
 		<p
 			class="text-kui-light-gray-900 dark:text-kui-dark-gray-900 mt-4 text-[16px] leading-6 font-normal"

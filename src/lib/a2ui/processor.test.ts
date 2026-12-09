@@ -25,7 +25,15 @@ describe("kampsy A2UI v1 catalog", () => {
 					{
 						id: "root",
 						component: "Column",
-						children: ["greeting", "name", "submitLabel", "submit", "preference"],
+						children: [
+							"greeting",
+							"name",
+							"submitLabel",
+							"submit",
+							"preference",
+							"budget",
+							"launchDate",
+						],
 					},
 					{ id: "greeting", component: "Text", text: { "@path": "/greeting" } },
 					{
@@ -52,8 +60,30 @@ describe("kampsy A2UI v1 catalog", () => {
 						],
 						value: { "@path": "/preference" },
 					},
+					{
+						id: "budget",
+						component: "Slider",
+						label: "Monthly budget",
+						min: 0,
+						max: 1000,
+						steps: 20,
+						value: { "@path": "/budget" },
+					},
+					{
+						id: "launchDate",
+						component: "DateTimeInput",
+						label: "Launch date",
+						enableDate: true,
+						value: { "@path": "/launchDate" },
+					},
 				],
-				dataModel: { greeting: "Welcome", name: "Ada", preference: ["email"] },
+				dataModel: {
+					greeting: "Welcome",
+					name: "Ada",
+					preference: ["email"],
+					budget: 250,
+					launchDate: "2026-12-08",
+				},
 			},
 		})
 
@@ -70,6 +100,8 @@ describe("kampsy A2UI v1 catalog", () => {
 			"Text",
 			"Button",
 			"ChoicePicker",
+			"Slider",
+			"DateTimeInput",
 		])
 		expect(getValue(children[0].props).text).toMatchObject({ value: "Welcome" })
 		const inputValue = getValue(children[1].props).value
@@ -87,6 +119,31 @@ describe("kampsy A2UI v1 catalog", () => {
 		expect(preference).toBeInstanceOf(WritableBinding)
 		;(preference as WritableBinding<string[]>).set(["phone"])
 		expect(surface!.dataModel.get("/preference")).toEqual(["phone"])
+
+		const slider = getValue(children[5].props)
+		expect(slider).toMatchObject({ min: 0, max: 1000, steps: 20 })
+		const budget = slider.value
+		expect(budget).toBeInstanceOf(WritableBinding)
+		;(budget as WritableBinding<number>).set(500)
+		expect(surface!.dataModel.get("/budget")).toBe(500)
+
+		const dateTime = getValue(children[6].props)
+		expect(dateTime.label).toMatchObject({ value: "Launch date" })
+		const launchDate = dateTime.value
+		expect(launchDate).toBeInstanceOf(WritableBinding)
+		;(launchDate as WritableBinding<string>).set("2026-12-20")
+		expect(surface!.dataModel.get("/launchDate")).toBe("2026-12-20")
+
+		processor.processMessages({
+			version: "1.0",
+			updateDataModel: {
+				surfaceId: "test-surface",
+				path: "/budget",
+				value: 750,
+			},
+		})
+		expect(surface!.dataModel.get("/budget")).toBe(750)
+		expect((getValue(children[5].props).value as WritableBinding<number>).value).toBe(750)
 
 		processor.processMessages({
 			version: "1.0",

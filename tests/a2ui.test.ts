@@ -48,6 +48,18 @@ test("renders an interactive A2UI v1.0 surface with kampsy components", async ({
 	await topicFilter.fill("")
 	await expect(topics.getByRole("checkbox", { name: "Product" })).toBeChecked()
 
+	const budget = page
+		.locator('[data-a2ui-id="budget"]')
+		.getByRole("slider", { name: "Monthly budget", exact: true })
+	await expect(budget).toHaveValue("250")
+	await budget.focus()
+	await budget.press("End")
+	await expect(budget).toHaveValue("1000")
+
+	const launchDate = page.getByLabel("Launch date")
+	await expect(launchDate).toHaveValue("2026-12-08")
+	await launchDate.fill("2026-12-20")
+
 	await submitButton.click()
 
 	await expect(page.getByTestId("last-action")).toHaveText("Last action: contactSubmitted")
@@ -55,4 +67,6 @@ test("renders an interactive A2UI v1.0 surface with kampsy components", async ({
 	await expect(page.getByTestId("last-action-data")).toContainText(
 		'"topics":["product","design"]',
 	)
+	await expect(page.getByTestId("last-action-data")).toContainText('"budget":1000')
+	await expect(page.getByTestId("last-action-data")).toContainText('"launchDate":"2026-12-20"')
 })

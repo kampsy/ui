@@ -1,11 +1,14 @@
 import type { ClassValue, HTMLAttributes } from "svelte/elements"
 
+export type SliderStep = number | "any"
+
 export interface SliderProps extends Omit<
 	HTMLAttributes<HTMLDivElement>,
 	"class" | "children" | "onchange"
 > {
 	class?: ClassValue
 	disabled?: boolean
+	"aria-description"?: string
 	label?: string
 	max?: number
 	min?: number
@@ -13,6 +16,6 @@ export interface SliderProps extends Omit<
 	onValueCommitted?: (value: number[]) => void
 	showEndInput?: boolean
 	showStartInput?: boolean
-	step?: number
+	step?: SliderStep
 	value?: number[]
 }

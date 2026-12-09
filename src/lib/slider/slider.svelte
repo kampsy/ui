@@ -23,6 +23,8 @@
 		showStartInput = false,
 		onValueChange = undefined,
 		onValueCommitted = undefined,
+		"aria-label": ariaLabel = undefined,
+		"aria-description": ariaDescription = undefined,
 		...rest
 	}: SliderProps = $props()
 
@@ -105,11 +107,16 @@
 	}
 
 	function rangeLabel(side: "start" | "end"): string {
-		if (label) {
-			return isRange ? `${label} ${side === "start" ? "minimum" : "maximum"}` : label
+		const base = label || ariaLabel
+		if (base) {
+			return isRange ? `${base} ${side === "start" ? "minimum" : "maximum"}` : base
 		}
 
 		return side === "start" ? "Minimum value" : "Maximum value"
+	}
+
+	function singleLabel(): string {
+		return label || ariaLabel || "Value"
 	}
 
 	function inputValue(side: "start" | "end"): string {
@@ -138,7 +145,8 @@
 		{step}
 		value={inputValue(side)}
 		{disabled}
-		aria-label={rangeLabel(side)}
+		aria-label={isRange ? rangeLabel(side) : singleLabel()}
+		aria-description={ariaDescription}
 		oninput={event => applyValue(index, event.currentTarget.valueAsNumber)}
 		onchange={commitValue}
 	/>
@@ -211,6 +219,7 @@
 					value={startValue}
 					{disabled}
 					aria-label={rangeLabel("start")}
+					{...{ "aria-description": ariaDescription }}
 					onfocus={() => (activeThumb = 0)}
 					onpointerdown={() => (activeThumb = 0)}
 					oninput={event => applyValue(0, event.currentTarget.valueAsNumber)}
@@ -226,6 +235,7 @@
 					value={endValue}
 					{disabled}
 					aria-label={rangeLabel("end")}
+					{...{ "aria-description": ariaDescription }}
 					onfocus={() => (activeThumb = 1)}
 					onpointerdown={() => (activeThumb = 1)}
 					oninput={event => applyValue(1, event.currentTarget.valueAsNumber)}
@@ -240,7 +250,8 @@
 					{step}
 					value={startValue}
 					{disabled}
-					aria-label={label || "Value"}
+					aria-label={singleLabel()}
+					{...{ "aria-description": ariaDescription }}
 					onfocus={() => (activeThumb = 0)}
 					onpointerdown={() => (activeThumb = 0)}
 					oninput={event => applyValue(0, event.currentTarget.valueAsNumber)}
