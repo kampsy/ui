@@ -87,6 +87,10 @@ export * as Select from "./select/index.js"
 // Show more
 export { default as ShowMore } from "./showMore/showMore.svelte"
 
+// Slider
+export { Slider } from "./slider/index.js"
+export type { SliderProps } from "./slider/index.js"
+
 // Skeleton
 export * from "./skeleton/index.js"
 
