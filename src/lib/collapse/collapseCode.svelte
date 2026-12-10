@@ -5,7 +5,7 @@
 	import { slide } from "svelte/transition"
 	import ChevronRightSmall from "$lib/icons/chevron-right-small.svelte"
 
-	let { code }: { code: string } = $props()
+	let { code, language = "tsx" }: { code: string; language?: string } = $props()
 
 	let isActive = $state(false)
 
@@ -34,7 +34,8 @@
 		return "border-t"
 	})
 
-	const highlightedCode = hljs.highlight(code, { language: "tsx" }).value
+	let highlightedLanguage = $derived(hljs.getLanguage(language) ? language : "tsx")
+	let highlightedCode = $derived(hljs.highlight(code, { language: highlightedLanguage }).value)
 </script>
 
 <button
@@ -56,8 +57,8 @@
 		class="ui-scrollbar text-kui-light-gray-1000 dark:text-kui-dark-gray-1000 scroll-smoth h-auto w-full overflow-x-auto px-6 text-[13px]"
 	>
 		<div transition:slide>
-			<pre class="language-tsx">
-            <code class="language-tsx">
+			<pre class={`language-${highlightedLanguage}`}>
+            <code class={`language-${highlightedLanguage}`}>
                 <!-- oxlint-disable-next-line svelte/no-at-html-tags -- safe: highlight.js escapes the code before adding highlight spans -->
                 {@html highlightedCode}
             </code>
