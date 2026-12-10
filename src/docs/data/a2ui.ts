@@ -22,7 +22,18 @@ export const a2uiCreateSurfaceJson = `{
 			{
 				"id": "form",
 				"component": "Column",
-				"children": ["title", "name", "subscribe", "preference", "topics", "budget", "launchDate", "moreInfo", "submit"]
+				"children": [
+					"title",
+					"name",
+					"subscribe",
+					"preference",
+					"topics",
+					"budget",
+					"launchDate",
+					"moreInfo",
+					"help",
+					"submit"
+				]
 			},
 			{ "id": "title", "component": "Text", "text": "A2UI, rendered with kampsy-ui" },
 			{
@@ -94,6 +105,26 @@ export const a2uiCreateSurfaceJson = `{
 				"text": "We only email product updates."
 			},
 			{ "id": "privacyCopy", "component": "Text", "text": "Your data stays in your workspace." },
+			{ "id": "help", "component": "Modal", "trigger": "helpTrigger", "content": "helpContent" },
+			{
+				"id": "helpTrigger",
+				"component": "Button",
+				"variant": "borderless",
+				"child": "helpTriggerLabel",
+				"action": { "event": { "name": "helpRequested" } }
+			},
+			{ "id": "helpTriggerLabel", "component": "Text", "text": "Need help?" },
+			{
+				"id": "helpContent",
+				"component": "Column",
+				"children": ["helpTitle", "helpText"]
+			},
+			{ "id": "helpTitle", "component": "Text", "text": "Contact support" },
+			{
+				"id": "helpText",
+				"component": "Text",
+				"text": "Send us a message and we will reply within one business day."
+			},
 			{ "id": "submitLabel", "component": "Text", "text": "Submit" },
 			{
 				"id": "submit",

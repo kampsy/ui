@@ -198,7 +198,7 @@
 			<li>
 				Actions and forms: Button, TextField, CheckBox, ChoicePicker, Slider, DateTimeInput
 			</li>
-			<li>Composition: Tabs</li>
+			<li>Composition: Tabs, Modal</li>
 		</ul>
 		<p
 			class="text-kui-light-gray-900 dark:text-kui-dark-gray-900 mt-4 text-[16px] leading-6 font-normal"

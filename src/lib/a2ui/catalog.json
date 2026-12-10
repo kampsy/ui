@@ -519,6 +519,26 @@
 				}
 			},
 			"required": ["component", "tabs"]
+		},
+		"Modal": {
+			"type": "object",
+			"properties": {
+				"component": {
+					"const": "Modal"
+				},
+				"trigger": {
+					"$ref": "common_types.json#/$defs/Child",
+					"description": "The ID of the component that opens the modal when interacted with (e.g., a button)."
+				},
+				"content": {
+					"$ref": "common_types.json#/$defs/Child",
+					"description": "The ID of the component to be displayed inside the modal."
+				},
+				"weight": {
+					"$ref": "#/$defs/Weight"
+				}
+			},
+			"required": ["component", "trigger", "content"]
 		}
 	},
 	"$defs": {
@@ -569,6 +589,9 @@
 				},
 				{
 					"$ref": "#/components/Tabs"
+				},
+				{
+					"$ref": "#/components/Modal"
 				}
 			],
 			"discriminator": {

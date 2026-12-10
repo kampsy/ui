@@ -15,6 +15,7 @@
 	import type { LayoutAlign, LayoutJustify } from "$lib/layout/types.js"
 	import Input from "$lib/input/input.svelte"
 	import SearchInput from "$lib/input/searchInput.svelte"
+	import * as Modal from "$lib/modal/index.js"
 	import Slider from "$lib/slider/slider.svelte"
 	import Tabs from "$lib/tabs/tabs.svelte"
 	import Text from "$lib/text/text.svelte"
@@ -31,6 +32,8 @@
 		node: ComponentNode
 		/** A child Text node inherits its parent Button's foreground color. */
 		inheritTextColor?: boolean
+		/** Called after an interactive child activates, e.g. to open a Modal trigger. */
+		onActivate?: (() => void) | undefined
 	}
 
 	interface ImageOption {
@@ -58,7 +61,7 @@
 		hidden: boolean
 	}
 
-	let { node, inheritTextColor = false }: Props = $props()
+	let { node, inheritTextColor = false, onActivate = undefined }: Props = $props()
 	let nodePropsReader = $derived(new SignalReader(node.props))
 	let nodeProps: Record<string, unknown> = $derived(nodePropsReader.current)
 
@@ -218,6 +221,7 @@
 
 	let filterText = $state("")
 	let activeTabIndex = $state(0)
+	let modalActive = $state(false)
 	let choiceLabel = $derived(textValue(nodeProps.label))
 	let choiceMultiple = $derived(nodeProps.variant === "multipleSelection")
 	let choiceSelected = $derived(stringList(nodeProps.value))
@@ -230,9 +234,13 @@
 	})
 </script>
 
-{#snippet renderChild(child: ComponentNode | undefined, inheritColor: boolean)}
+{#snippet renderChild(
+	child: ComponentNode | undefined,
+	inheritColor: boolean,
+	activate: (() => void) | undefined = undefined,
+)}
 	{#if child}
-		<A2UINode node={child} inheritTextColor={inheritColor} />
+		<A2UINode node={child} inheritTextColor={inheritColor} onActivate={activate} />
 	{/if}
 {/snippet}
 
@@ -345,7 +353,10 @@
 		disabled={nodeProps.isValid === false}
 		aria-label={a11yLabel}
 		aria-description={a11yDescription}
-		onclick={() => runAction(nodeProps.action)}
+		onclick={() => {
+			runAction(nodeProps.action)
+			onActivate?.()
+		}}
 	>
 		{@render renderChild(childNode(nodeProps.child), true)}
 	</Button>
@@ -523,6 +534,29 @@
 				Tabs requires at least one tab.
 			</div>
 		{/if}
+	</div>
+{:else if node.type === "Modal"}
+	{@const trigger = childNode(nodeProps.trigger)}
+	{@const modalContent = childNode(nodeProps.content)}
+	<div
+		data-a2ui-component="Modal"
+		data-a2ui-id={node.componentId}
+		class="w-full"
+		style={typeof nodeProps.weight === "number" ? `flex-grow:${nodeProps.weight}` : undefined}
+	>
+		{@render renderChild(trigger, inheritTextColor, () => (modalActive = true))}
+		<Modal.Root bind:active={modalActive}>
+			<Modal.Content>
+				<Modal.Body>
+					{#if a11yLabel}
+						<Modal.Header>
+							<Modal.Title>{a11yLabel}</Modal.Title>
+						</Modal.Header>
+					{/if}
+					{@render renderChild(modalContent, inheritTextColor)}
+				</Modal.Body>
+			</Modal.Content>
+		</Modal.Root>
 	</div>
 {:else}
 	<div role="status" class="text-kui-light-gray-700 dark:text-kui-dark-gray-700">

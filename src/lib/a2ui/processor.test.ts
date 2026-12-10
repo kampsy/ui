@@ -40,6 +40,7 @@ describe("kampsy A2UI v1 catalog", () => {
 							"budget",
 							"launchDate",
 							"moreInfo",
+							"help",
 						],
 					},
 					{ id: "greeting", component: "Text", text: { "@path": "/greeting" } },
@@ -97,6 +98,24 @@ describe("kampsy A2UI v1 catalog", () => {
 						text: "We only email product updates.",
 					},
 					{ id: "privacyCopy", component: "Text", text: "Your data stays in your workspace." },
+					{
+						id: "help",
+						component: "Modal",
+						trigger: "helpTrigger",
+						content: "helpContent",
+					},
+					{
+						id: "helpTrigger",
+						component: "Button",
+						child: "helpTriggerLabel",
+						action: { event: { name: "helpRequested" } },
+					},
+					{ id: "helpTriggerLabel", component: "Text", text: "Need help?" },
+					{
+						id: "helpContent",
+						component: "Text",
+						text: "Send us a message and we will reply within one business day.",
+					},
 				],
 				dataModel: {
 					greeting: "Welcome",
@@ -124,6 +143,7 @@ describe("kampsy A2UI v1 catalog", () => {
 			"Slider",
 			"DateTimeInput",
 			"Tabs",
+			"Modal",
 		])
 		expect(getValue(children[0].props).text).toMatchObject({ value: "Welcome" })
 		const inputValue = getValue(children[1].props).value
@@ -174,6 +194,10 @@ describe("kampsy A2UI v1 catalog", () => {
 		expect(tabs).toHaveLength(2)
 		expect(getValue(tabs[0].title as Signal<unknown>)).toBe("Notifications")
 		expect(tabs[0].child.type).toBe("Text")
+
+		const modal = getValue(children[8].props)
+		expect((modal.trigger as ComponentNode).type).toBe("Button")
+		expect((modal.content as ComponentNode).type).toBe("Text")
 
 		processor.processMessages({
 			version: "1.0",

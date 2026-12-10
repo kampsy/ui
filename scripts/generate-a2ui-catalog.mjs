@@ -16,6 +16,7 @@ const components = [
 	"Slider",
 	"DateTimeInput",
 	"Tabs",
+	"Modal",
 ]
 
 const catalog = basicCatalog

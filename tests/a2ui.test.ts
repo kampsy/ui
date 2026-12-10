@@ -73,6 +73,17 @@ test("renders an interactive A2UI v1.0 surface with kampsy components", async ({
 	await expect(notificationsTab).toHaveAttribute("aria-selected", "true")
 	await expect(moreInfoPanel).toContainText("We only email product updates.")
 
+	const helpTrigger = page.getByRole("button", { name: "Need help?", exact: true })
+	await expect(helpTrigger).toBeVisible()
+	await helpTrigger.click()
+	const helpDialog = page.getByRole("dialog")
+	await expect(helpDialog).toBeVisible()
+	await expect(helpDialog).toContainText(
+		"Send us a message and we will reply within one business day.",
+	)
+	await page.keyboard.press("Escape")
+	await expect(helpDialog).toBeHidden()
+
 	await submitButton.click()
 
 	await expect(page.getByTestId("last-action")).toHaveText("Last action: contactSubmitted")
