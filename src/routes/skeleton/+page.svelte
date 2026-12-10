@@ -323,7 +323,7 @@
 	<Row bottomLine={false}>
 		<Pagination
 			previous={{ title: "show more", href: "/show-more" }}
-			next={{ title: "spinner", href: "/spinner" }}
+			next={{ title: "slider", href: "/slider" }}
 		/>
 	</Row>
 {/snippet}

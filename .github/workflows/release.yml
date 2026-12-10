@@ -28,6 +28,8 @@ jobs:
 
       - name: Use PNPM
         uses: pnpm/action-setup@v4
+        with:
+          version: 12.26.0
 
       - name: Install dependencies
         run: pnpm install
