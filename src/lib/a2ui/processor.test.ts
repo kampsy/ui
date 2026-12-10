@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest"
-import { getValue, NodeResolver, WritableBinding, type ComponentNode } from "@a2ui/web_core"
+import {
+	getValue,
+	NodeResolver,
+	WritableBinding,
+	type ComponentNode,
+	type Signal,
+} from "@a2ui/web_core"
 import {
 	createA2UIProcessor,
 	KAMPSY_A2UI_CATALOG_ID,
@@ -33,6 +39,7 @@ describe("kampsy A2UI v1 catalog", () => {
 							"preference",
 							"budget",
 							"launchDate",
+							"moreInfo",
 						],
 					},
 					{ id: "greeting", component: "Text", text: { "@path": "/greeting" } },
@@ -76,6 +83,20 @@ describe("kampsy A2UI v1 catalog", () => {
 						enableDate: true,
 						value: { "@path": "/launchDate" },
 					},
+					{
+						id: "moreInfo",
+						component: "Tabs",
+						tabs: [
+							{ title: "Notifications", child: "notificationsCopy" },
+							{ title: "Privacy", child: "privacyCopy" },
+						],
+					},
+					{
+						id: "notificationsCopy",
+						component: "Text",
+						text: "We only email product updates.",
+					},
+					{ id: "privacyCopy", component: "Text", text: "Your data stays in your workspace." },
 				],
 				dataModel: {
 					greeting: "Welcome",
@@ -102,6 +123,7 @@ describe("kampsy A2UI v1 catalog", () => {
 			"ChoicePicker",
 			"Slider",
 			"DateTimeInput",
+			"Tabs",
 		])
 		expect(getValue(children[0].props).text).toMatchObject({ value: "Welcome" })
 		const inputValue = getValue(children[1].props).value
@@ -144,6 +166,14 @@ describe("kampsy A2UI v1 catalog", () => {
 		})
 		expect(surface!.dataModel.get("/budget")).toBe(750)
 		expect((getValue(children[5].props).value as WritableBinding<number>).value).toBe(750)
+
+		const tabs = getValue(children[7].props).tabs as Array<{
+			title: unknown
+			child: ComponentNode
+		}>
+		expect(tabs).toHaveLength(2)
+		expect(getValue(tabs[0].title as Signal<unknown>)).toBe("Notifications")
+		expect(tabs[0].child.type).toBe("Text")
 
 		processor.processMessages({
 			version: "1.0",

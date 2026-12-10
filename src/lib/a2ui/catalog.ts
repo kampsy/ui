@@ -17,6 +17,7 @@ export const KAMPSY_A2UI_COMPONENTS = [
 	"ChoicePicker",
 	"Slider",
 	"DateTimeInput",
+	"Tabs",
 ] as const
 
 /**

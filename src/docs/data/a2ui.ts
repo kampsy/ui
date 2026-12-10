@@ -22,7 +22,7 @@ export const a2uiCreateSurfaceJson = `{
 			{
 				"id": "form",
 				"component": "Column",
-				"children": ["title", "name", "subscribe", "preference", "topics", "budget", "launchDate", "submit"]
+				"children": ["title", "name", "subscribe", "preference", "topics", "budget", "launchDate", "moreInfo", "submit"]
 			},
 			{ "id": "title", "component": "Text", "text": "A2UI, rendered with kampsy-ui" },
 			{
@@ -80,6 +80,20 @@ export const a2uiCreateSurfaceJson = `{
 				"enableDate": true,
 				"value": { "@path": "/launchDate" }
 			},
+			{
+				"id": "moreInfo",
+				"component": "Tabs",
+				"tabs": [
+					{ "title": "Notifications", "child": "notificationsCopy" },
+					{ "title": "Privacy", "child": "privacyCopy" }
+				]
+			},
+			{
+				"id": "notificationsCopy",
+				"component": "Text",
+				"text": "We only email product updates."
+			},
+			{ "id": "privacyCopy", "component": "Text", "text": "Your data stays in your workspace." },
 			{ "id": "submitLabel", "component": "Text", "text": "Submit" },
 			{
 				"id": "submit",

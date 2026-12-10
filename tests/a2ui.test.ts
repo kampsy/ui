@@ -60,6 +60,19 @@ test("renders an interactive A2UI v1.0 surface with kampsy components", async ({
 	await expect(launchDate).toHaveValue("2026-12-08")
 	await launchDate.fill("2026-12-20")
 
+	const moreInfo = page.locator('[data-a2ui-id="moreInfo"]')
+	const notificationsTab = moreInfo.getByRole("tab", { name: "Notifications" })
+	const privacyTab = moreInfo.getByRole("tab", { name: "Privacy" })
+	const moreInfoPanel = moreInfo.getByRole("tabpanel")
+	await expect(notificationsTab).toHaveAttribute("aria-selected", "true")
+	await expect(moreInfoPanel).toContainText("We only email product updates.")
+	await privacyTab.click()
+	await expect(privacyTab).toHaveAttribute("aria-selected", "true")
+	await expect(moreInfoPanel).toContainText("Your data stays in your workspace.")
+	await privacyTab.press("ArrowLeft")
+	await expect(notificationsTab).toHaveAttribute("aria-selected", "true")
+	await expect(moreInfoPanel).toContainText("We only email product updates.")
+
 	await submitButton.click()
 
 	await expect(page.getByTestId("last-action")).toHaveText("Last action: contactSubmitted")

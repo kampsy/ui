@@ -16,6 +16,7 @@
 	import Input from "$lib/input/input.svelte"
 	import SearchInput from "$lib/input/searchInput.svelte"
 	import Slider from "$lib/slider/slider.svelte"
+	import Tabs from "$lib/tabs/tabs.svelte"
 	import Text from "$lib/text/text.svelte"
 	import {
 		dateTimeInputBound,
@@ -43,6 +44,11 @@
 		label: string
 		value: string
 		description?: string
+	}
+
+	interface TabItem {
+		title: string
+		child: ComponentNode
 	}
 
 	interface ResolvedAccessibility {
@@ -169,6 +175,19 @@
 		return typeof current === "string" ? [current] : []
 	}
 
+	function tabOptions(value: unknown): TabItem[] {
+		const tabs = resolved(value)
+		if (!Array.isArray(tabs)) return []
+
+		return tabs.flatMap(tab => {
+			if (typeof tab !== "object" || tab === null) return []
+			const entry = tab as Record<string, unknown>
+			const child = childNode(entry.child)
+			if (!child) return []
+			return [{ title: textValue(entry.title), child }]
+		})
+	}
+
 	function writeChoice(binding: unknown, values: string[]) {
 		writeBinding(binding, values)
 	}
@@ -198,6 +217,7 @@
 	let a11yDescription = $derived(accessibility?.description || undefined)
 
 	let filterText = $state("")
+	let activeTabIndex = $state(0)
 	let choiceLabel = $derived(textValue(nodeProps.label))
 	let choiceMultiple = $derived(nodeProps.variant === "multipleSelection")
 	let choiceSelected = $derived(stringList(nodeProps.value))
@@ -470,6 +490,39 @@
 			oninput={event =>
 				writeBinding(nodeProps.value, fromDateTimeInputValue(event.currentTarget.value, mode))}
 		/>
+	</div>
+{:else if node.type === "Tabs"}
+	{@const tabItems = tabOptions(nodeProps.tabs)}
+	{@const selectedIndex = Math.min(activeTabIndex, Math.max(0, tabItems.length - 1))}
+	{@const kampsyTabs = tabItems.map((tab, index) => ({ title: tab.title, value: `${index}` }))}
+	<div
+		data-a2ui-component="Tabs"
+		data-a2ui-id={node.componentId}
+		class="w-full"
+		style={typeof nodeProps.weight === "number" ? `flex-grow:${nodeProps.weight}` : undefined}
+	>
+		{#if kampsyTabs.length > 0}
+			<Tabs
+				id={`${inputId}-tabs`}
+				panelId={`${inputId}-tabs-panel`}
+				tabs={kampsyTabs}
+				selected={`${selectedIndex}`}
+				onchange={value => (activeTabIndex = Number(value))}
+				aria-label={a11yLabel}
+			/>
+			<div
+				id={`${inputId}-tabs-panel`}
+				role="tabpanel"
+				aria-labelledby={`${inputId}-tabs-${selectedIndex}`}
+				class="mt-4"
+			>
+				{@render renderChild(tabItems[selectedIndex]?.child, inheritTextColor)}
+			</div>
+		{:else}
+			<div role="status" class="text-kui-light-gray-700 dark:text-kui-dark-gray-700">
+				Tabs requires at least one tab.
+			</div>
+		{/if}
 	</div>
 {:else}
 	<div role="status" class="text-kui-light-gray-700 dark:text-kui-dark-gray-700">

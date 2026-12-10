@@ -487,6 +487,38 @@
 					"required": ["component", "value"]
 				}
 			]
+		},
+		"Tabs": {
+			"type": "object",
+			"properties": {
+				"component": {
+					"const": "Tabs"
+				},
+				"tabs": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"title": {
+								"$ref": "common_types.json#/$defs/DynamicString",
+								"description": "The tab title."
+							},
+							"child": {
+								"$ref": "common_types.json#/$defs/Child",
+								"description": "The ID of the child component."
+							}
+						},
+						"required": ["title", "child"],
+						"additionalProperties": false
+					},
+					"minItems": 1,
+					"description": "An array of objects, where each object defines a tab with a title and a child component."
+				},
+				"weight": {
+					"$ref": "#/$defs/Weight"
+				}
+			},
+			"required": ["component", "tabs"]
 		}
 	},
 	"$defs": {
@@ -534,6 +566,9 @@
 				},
 				{
 					"$ref": "#/components/DateTimeInput"
+				},
+				{
+					"$ref": "#/components/Tabs"
 				}
 			],
 			"discriminator": {
