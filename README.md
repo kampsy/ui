@@ -54,7 +54,7 @@ pnpm add kampsy-ui @a2ui/web_core
 
 The initial catalog supports `Text`, `Image`, `Row`, `Column`, `List`, `Card`,
 `Divider`, `Button`, `TextField`, `CheckBox`, `ChoicePicker`, `Slider`,
-`DateTimeInput`, `Tabs`, and `Modal`. It deliberately supports a
+`DateTimeInput`, `Tabs`, `Modal`, and `Icon`. It deliberately supports a
 focused subset rather than claiming full A2UI Basic Catalog compatibility. Its
 component schemas are adapted from the A2UI Basic Catalog, Copyright Google LLC,
 under Apache-2.0.

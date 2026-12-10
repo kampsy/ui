@@ -17,6 +17,7 @@ const components = [
 	"DateTimeInput",
 	"Tabs",
 	"Modal",
+	"Icon",
 ]
 
 const catalog = basicCatalog
@@ -36,6 +37,15 @@ catalog.description =
 for (const name of ["Button", "TextField", "CheckBox"]) {
 	catalog.components[name].allOf = catalog.components[name].allOf.filter(
 		schema => schema.$ref !== "common_types.json#/$defs/Checkable",
+	)
+}
+
+// Named icons only: arbitrary agent-provided SVG paths are not part of the
+// kampsy catalog and are rejected during validation.
+const iconNameSchema = catalog.components.Icon?.properties?.name
+if (iconNameSchema?.oneOf) {
+	catalog.components.Icon.properties.name.oneOf = iconNameSchema.oneOf.filter(
+		option => !(option?.type === "object" && option.properties?.svgPath),
 	)
 }
 

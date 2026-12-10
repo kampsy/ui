@@ -41,6 +41,7 @@ describe("kampsy A2UI v1 catalog", () => {
 							"launchDate",
 							"moreInfo",
 							"help",
+							"statusIcon",
 						],
 					},
 					{ id: "greeting", component: "Text", text: { "@path": "/greeting" } },
@@ -116,6 +117,7 @@ describe("kampsy A2UI v1 catalog", () => {
 						component: "Text",
 						text: "Send us a message and we will reply within one business day.",
 					},
+					{ id: "statusIcon", component: "Icon", name: "notifications" },
 				],
 				dataModel: {
 					greeting: "Welcome",
@@ -144,6 +146,7 @@ describe("kampsy A2UI v1 catalog", () => {
 			"DateTimeInput",
 			"Tabs",
 			"Modal",
+			"Icon",
 		])
 		expect(getValue(children[0].props).text).toMatchObject({ value: "Welcome" })
 		const inputValue = getValue(children[1].props).value
@@ -198,6 +201,9 @@ describe("kampsy A2UI v1 catalog", () => {
 		const modal = getValue(children[8].props)
 		expect((modal.trigger as ComponentNode).type).toBe("Button")
 		expect((modal.content as ComponentNode).type).toBe("Text")
+
+		const icon = getValue(children[9].props)
+		expect(icon.name).toMatchObject({ value: "notifications" })
 
 		processor.processMessages({
 			version: "1.0",

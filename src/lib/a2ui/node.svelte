@@ -25,6 +25,7 @@
 		resolveDateTimeMode,
 		toDateTimeInputValue,
 	} from "./datetime.js"
+	import { a2uiIcon } from "./icons.js"
 	import { SignalReader } from "./signal-reader.js"
 	import A2UINode from "./node.svelte"
 
@@ -291,6 +292,22 @@
 			aria-description={a11yDescription}
 		/>
 	{/if}
+{:else if node.type === "Icon"}
+	{@const iconValue = resolved(nodeProps.name)}
+	{@const Icon = a2uiIcon(typeof iconValue === "string" ? iconValue : undefined)}
+	<div
+		data-a2ui-component="Icon"
+		data-a2ui-id={node.componentId}
+		class="inline-flex items-center justify-center"
+		style={typeof nodeProps.weight === "number" ? `flex-grow:${nodeProps.weight}` : undefined}
+		role={a11yLabel ? "img" : undefined}
+		aria-label={a11yLabel}
+		{...{ "aria-description": a11yDescription }}
+	>
+		{#if Icon}
+			<Icon size={20} aria-hidden="true" />
+		{/if}
+	</div>
 {:else if node.type === "Row"}
 	<Layout.Row
 		justify={layoutJustify(nodeProps.justify)}

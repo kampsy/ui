@@ -19,6 +19,7 @@ export const KAMPSY_A2UI_COMPONENTS = [
 	"DateTimeInput",
 	"Tabs",
 	"Modal",
+	"Icon",
 ] as const
 
 /**

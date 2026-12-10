@@ -4,7 +4,6 @@
 	import Aside from "$lib/../docs/ui/aside.svelte"
 	import LinkH2 from "$lib/../docs/ui/linkH2.svelte"
 	import Pagination from "$lib/pagination/pagination.svelte"
-	import CodeSnip from "$lib/code/codeSnip.svelte"
 	import CodeSnippet from "$lib/snippet/snippet.svelte"
 	import CollapseCode from "$lib/collapse/collapseCode.svelte"
 	import Row from "$lib/../docs/ui/row.svelte"
@@ -20,6 +19,71 @@
 
 	let lastAction = $state("")
 	let lastActionData = $state("")
+	const a2uiComponentReference = [
+		{ component: "Text", props: "text", notes: "Rendered as plain text." },
+		{
+			component: "Image",
+			props: "url, description, fit, variant",
+			notes: "Media URLs are sanitized before rendering.",
+		},
+		{
+			component: "Icon",
+			props: "name",
+			notes: "Named A2UI icons mapped to Lucide. Custom SVG paths are unsupported.",
+		},
+		{
+			component: "Row, Column",
+			props: "children, align, justify, weight",
+			notes: "Flex layout containers.",
+		},
+		{
+			component: "List",
+			props: "children, direction, align, weight",
+			notes: "Vertical or horizontal list rendering.",
+		},
+		{ component: "Card", props: "child, weight", notes: "Renders a single child." },
+		{ component: "Divider", props: "axis", notes: "Horizontal or vertical rule." },
+		{
+			component: "Button",
+			props: "child, variant, action",
+			notes: "Event actions only; function calls are unsupported.",
+		},
+		{
+			component: "TextField",
+			props: "label, value, placeholder, variant",
+			notes: "Writes string values to the data model.",
+		},
+		{
+			component: "CheckBox",
+			props: "label, value",
+			notes: "Writes boolean values to the data model.",
+		},
+		{
+			component: "ChoicePicker",
+			props: "label, options, variant, displayStyle, filterable, value",
+			notes: "Writes string array values to the data model.",
+		},
+		{
+			component: "Slider",
+			props: "label, min, max, value, steps",
+			notes: "Scalar numeric value. Steps sets divisions; omitted means continuous.",
+		},
+		{
+			component: "DateTimeInput",
+			props: "label, value, enableDate, enableTime, min, max",
+			notes: "ISO 8601 values; defaults to date mode.",
+		},
+		{
+			component: "Tabs",
+			props: "tabs[].title, tabs[].child, weight",
+			notes: "Selection is local to the rendered component.",
+		},
+		{
+			component: "Modal",
+			props: "trigger, content, weight",
+			notes: "The trigger's existing action is preserved.",
+		},
+	]
 	const createSurfaceMessage = JSON.parse(a2uiCreateSurfaceJson)
 
 	const processor = createA2UIProcessor({
@@ -155,13 +219,13 @@
 		>
 			A <code>createSurface</code> message contains the surface ID, catalog ID, initial data model,
 			and a flat list of components. Component IDs connect the tree: the Card references its child,
-			and the Column references its children. The JSON below is the exact message used by the live
-			demo.
+			and the Column references its children. Expand Show code to view the exact message used by
+			the live demo.
 		</p>
 		<div
-			class="text-kui-light-gray-1000 dark:text-kui-dark-gray-1000 bg-kui-light-bg dark:bg-kui-dark-bg border-kui-light-gray-200 dark:border-kui-dark-gray-400 mt-4 overflow-hidden rounded-xl border xl:mt-7"
+			class="bg-kui-light-bg dark:bg-kui-dark-bg border-kui-light-gray-200 dark:border-kui-dark-gray-400 mt-4 overflow-hidden rounded-xl border xl:mt-7"
 		>
-			<CodeSnip code={a2uiCreateSurfaceJson} lang="json" language="language-json" />
+			<CollapseCode code={a2uiCreateSurfaceJson} language="json" />
 		</div>
 	</Row>
 {/snippet}
@@ -188,23 +252,44 @@
 		<p
 			class="text-kui-light-gray-900 dark:text-kui-dark-gray-900 mt-2 text-[16px] leading-6 font-normal xl:mt-4"
 		>
-			The initial kampsy catalog includes:
+			The kampsy catalog currently maps these A2UI components:
 		</p>
-		<ul
-			class="text-kui-light-gray-900 dark:text-kui-dark-gray-900 mt-3 ml-6 list-disc space-y-1 text-[16px] leading-6"
-		>
-			<li>Layout: Row, Column, List, Card, Divider</li>
-			<li>Content: Text, Image</li>
-			<li>
-				Actions and forms: Button, TextField, CheckBox, ChoicePicker, Slider, DateTimeInput
-			</li>
-			<li>Composition: Tabs, Modal</li>
-		</ul>
+		<div class="mt-4 overflow-x-auto xl:mt-7">
+			<table class="w-full border-collapse text-left text-sm">
+				<thead>
+					<tr class="border-kui-light-gray-200 dark:border-kui-dark-gray-400 border-b">
+						<th class="py-2 pr-4 font-semibold">Component</th>
+						<th class="py-2 pr-4 font-semibold">Props</th>
+						<th class="py-2 font-semibold">Notes</th>
+					</tr>
+				</thead>
+				<tbody class="text-kui-light-gray-900 dark:text-kui-dark-gray-900">
+					{#each a2uiComponentReference as item (item.component)}
+						<tr class="border-kui-light-gray-200 dark:border-kui-dark-gray-400 border-b">
+							<td
+								class="text-kui-light-gray-1000 dark:text-kui-dark-gray-1000 py-2 pr-4 align-top font-medium"
+							>
+								{item.component}
+							</td>
+							<td class="py-2 pr-4 align-top">
+								<code
+									class="text-kui-light-gray-900 bg-kui-light-gray-100 dark:bg-kui-dark-gray-100 dark:text-kui-dark-gray-900 border-kui-light-gray-200 dark:border-kui-dark-gray-400 rounded-md border px-2 py-[3.6px] text-xs"
+								>
+									{item.props}
+								</code>
+							</td>
+							<td class="py-2 align-top">{item.notes}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
 		<p
 			class="text-kui-light-gray-900 dark:text-kui-dark-gray-900 mt-4 text-[16px] leading-6 font-normal"
 		>
-			This is a focused kampsy catalog, not full A2UI Basic Catalog compatibility. Text renders
-			as plain text, and catalog function calls and validation checks are not supported yet.
+			This is a focused kampsy catalog, not full A2UI Basic Catalog compatibility. Catalog
+			functions, validation checks, custom icon SVG paths, Video, and AudioPlayer are not
+			supported.
 		</p>
 	</Row>
 {/snippet}

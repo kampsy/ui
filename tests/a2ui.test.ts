@@ -4,10 +4,19 @@ test("renders an interactive A2UI v1.0 surface with kampsy components", async ({
 	await page.goto("/a2ui", { waitUntil: "domcontentloaded" })
 
 	await expect(page.getByRole("heading", { name: "A2UI" })).toBeVisible()
+
+	const titleIcon = page.locator('[data-a2ui-id="titleIcon"]')
+	await expect(titleIcon).toBeVisible()
+	await expect(titleIcon.locator("svg")).toHaveCount(1)
 	const installCopyButton = page.getByRole("button", { name: "Copy to clipboard" }).first()
 	await expect(installCopyButton).toBeVisible()
 	await installCopyButton.click()
 	await expect(page.getByRole("button", { name: "Copied" })).toBeVisible()
+
+	const jsonSection = page.locator("#create-a-surface").locator("xpath=ancestor::section[1]")
+	await jsonSection.getByRole("button", { name: "Show code" }).click()
+	await expect(jsonSection.getByRole("button", { name: "Hide code" })).toBeVisible()
+	await expect(jsonSection.locator("pre.language-json")).toContainText("createSurface")
 
 	const submitButton = page.getByRole("button", { name: "Submit" })
 	const buttonLabel = submitButton.locator(".text-current")

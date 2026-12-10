@@ -23,7 +23,7 @@ export const a2uiCreateSurfaceJson = `{
 				"id": "form",
 				"component": "Column",
 				"children": [
-					"title",
+					"header",
 					"name",
 					"subscribe",
 					"preference",
@@ -35,6 +35,13 @@ export const a2uiCreateSurfaceJson = `{
 					"submit"
 				]
 			},
+			{
+				"id": "header",
+				"component": "Row",
+				"align": "center",
+				"children": ["titleIcon", "title"]
+			},
+			{ "id": "titleIcon", "component": "Icon", "name": "notifications" },
 			{ "id": "title", "component": "Text", "text": "A2UI, rendered with kampsy-ui" },
 			{
 				"id": "name",
