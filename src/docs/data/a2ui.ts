@@ -48,7 +48,13 @@ export const a2uiCreateSurfaceJson = `{
 				"component": "TextField",
 				"label": "Your name",
 				"placeholder": "Enter your name",
-				"value": { "@path": "/name" }
+				"value": { "@path": "/name" },
+				"@checks": [
+					{
+						"condition": { "@call": "required", "args": { "value": { "@path": "/name" } } },
+						"message": "Enter your name."
+					}
+				]
 			},
 			{
 				"id": "subscribe",
@@ -154,7 +160,7 @@ export const a2uiCreateSurfaceJson = `{
 			}
 		],
 		"dataModel": {
-			"name": "",
+			"name": "Ada",
 			"subscribe": false,
 			"preference": ["email"],
 			"topics": ["product"],

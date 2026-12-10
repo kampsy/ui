@@ -38,8 +38,15 @@ test("renders an interactive A2UI v1.0 surface with kampsy components", async ({
 	await expect.poll(() => page.locator("body").getAttribute("class")).toContain("dark")
 	await expectLabelToInheritButtonColor()
 
-	await expect(page.getByLabel("Your name")).toBeVisible()
-	await page.getByLabel("Your name").fill("Grace")
+	const nameInput = page.getByLabel("Your name")
+	await expect(nameInput).toBeVisible()
+	await expect(nameInput).toHaveValue("Ada")
+	const nameError = page.getByText("Enter your name.", { exact: true })
+	await expect(nameError).toHaveCount(0)
+	await nameInput.fill("")
+	await expect(nameError).toBeVisible()
+	await nameInput.fill("Grace")
+	await expect(nameError).toHaveCount(0)
 	await page.getByText("Send me product updates", { exact: true }).click()
 
 	const choicePicker = page.locator('[data-a2ui-id="preference"]')

@@ -2,7 +2,7 @@
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
 	"protocolVersion": "1.0",
 	"catalogId": "https://ui.kampsy.xyz/a2ui/v1/catalog.json",
-	"instructions": "Use only the components in this catalog. Compose interfaces with Row, Column, List, Card, and Divider. Text content is rendered as plain text, not HTML or Markdown. Use Button event actions for user interactions, and bind editable values with A2UI data paths. Do not use function calls or validation checks.",
+	"instructions": "Use only the components in this catalog. Compose interfaces with Row, Column, List, Card, and Divider. Text content is rendered as plain text, not HTML or Markdown. Use Button event actions for user interactions, and bind editable values with A2UI data paths. Validation checks are limited to required, length, numeric, email, and regex via @checks. Do not use other catalog functions.",
 	"components": {
 		"Text": {
 			"type": "object",
@@ -205,6 +205,9 @@
 			"type": "object",
 			"allOf": [
 				{
+					"$ref": "common_types.json#/$defs/Checkable"
+				},
+				{
 					"type": "object",
 					"properties": {
 						"component": {
@@ -234,6 +237,9 @@
 		"TextField": {
 			"type": "object",
 			"allOf": [
+				{
+					"$ref": "common_types.json#/$defs/Checkable"
+				},
 				{
 					"type": "object",
 					"properties": {
@@ -269,6 +275,9 @@
 		"CheckBox": {
 			"type": "object",
 			"allOf": [
+				{
+					"$ref": "common_types.json#/$defs/Checkable"
+				},
 				{
 					"type": "object",
 					"properties": {
@@ -625,6 +634,151 @@
 			"required": ["component", "name"]
 		}
 	},
+	"functions": {
+		"required": {
+			"type": "object",
+			"description": "Checks that the value is not null, undefined, or empty.",
+			"returnType": "validationResult",
+			"properties": {
+				"@call": {
+					"const": "required"
+				},
+				"args": {
+					"type": "object",
+					"properties": {
+						"value": {
+							"description": "The value to check."
+						}
+					},
+					"required": ["value"],
+					"unevaluatedProperties": false
+				}
+			},
+			"required": ["@call", "args"]
+		},
+		"regex": {
+			"type": "object",
+			"description": "Checks that the value matches a regular expression string.",
+			"returnType": "validationResult",
+			"properties": {
+				"@call": {
+					"const": "regex"
+				},
+				"args": {
+					"type": "object",
+					"properties": {
+						"value": {
+							"$ref": "common_types.json#/$defs/DynamicString"
+						},
+						"pattern": {
+							"type": "string",
+							"description": "The regular expression to search for in the value. Uses the A2UI regex dialect: a portable subset of ECMAScript pattern syntax in Unicode mode with no flags. Matching is case-sensitive, '.' excludes line terminators, and '^' and '$' match only at the ends of the value. Backreferences, lookbehind, named groups and '\\p{...}' are not allowed. Patterns longer than 256 code points or that could backtrack catastrophically are rejected."
+						}
+					},
+					"required": ["value", "pattern"],
+					"unevaluatedProperties": false
+				}
+			},
+			"required": ["@call", "args"]
+		},
+		"length": {
+			"type": "object",
+			"description": "Checks string length constraints.",
+			"returnType": "validationResult",
+			"properties": {
+				"@call": {
+					"const": "length"
+				},
+				"args": {
+					"type": "object",
+					"properties": {
+						"value": {
+							"$ref": "common_types.json#/$defs/DynamicString"
+						},
+						"min": {
+							"type": "integer",
+							"minimum": 0,
+							"description": "The minimum allowed length."
+						},
+						"max": {
+							"type": "integer",
+							"minimum": 0,
+							"description": "The maximum allowed length."
+						}
+					},
+					"required": ["value"],
+					"unevaluatedProperties": false,
+					"anyOf": [
+						{
+							"required": ["min"]
+						},
+						{
+							"required": ["max"]
+						}
+					]
+				}
+			},
+			"required": ["@call", "args"]
+		},
+		"numeric": {
+			"type": "object",
+			"description": "Checks numeric range constraints.",
+			"returnType": "validationResult",
+			"properties": {
+				"@call": {
+					"const": "numeric"
+				},
+				"args": {
+					"type": "object",
+					"properties": {
+						"value": {
+							"$ref": "common_types.json#/$defs/DynamicNumber"
+						},
+						"min": {
+							"type": "number",
+							"description": "The minimum allowed value."
+						},
+						"max": {
+							"type": "number",
+							"description": "The maximum allowed value."
+						}
+					},
+					"required": ["value"],
+					"unevaluatedProperties": false,
+					"anyOf": [
+						{
+							"required": ["min"]
+						},
+						{
+							"required": ["max"]
+						}
+					]
+				}
+			},
+			"required": ["@call", "args"]
+		},
+		"email": {
+			"type": "object",
+			"description": "Checks that the value is a valid email address.",
+			"returnType": "validationResult",
+			"properties": {
+				"@call": {
+					"const": "email"
+				},
+				"args": {
+					"type": "object",
+					"properties": {
+						"value": {
+							"$ref": "common_types.json#/$defs/DynamicString"
+						}
+					},
+					"required": ["value"],
+					"unevaluatedProperties": false
+				}
+			},
+			"required": ["@call", "args"]
+		}
+	},
 	"$defs": {
 		"Weight": {
 			"type": "number",
@@ -686,7 +840,23 @@
 			}
 		},
 		"anyFunction": {
-			"not": {}
+			"oneOf": [
+				{
+					"$ref": "#/functions/required"
+				},
+				{
+					"$ref": "#/functions/regex"
+				},
+				{
+					"$ref": "#/functions/length"
+				},
+				{
+					"$ref": "#/functions/numeric"
+				},
+				{
+					"$ref": "#/functions/email"
+				}
+			]
 		}
 	},
 	"$id": "https://ui.kampsy.xyz/a2ui/v1/catalog.json",

@@ -393,7 +393,6 @@
 				aria-label={a11yLabel}
 				{...{ "aria-description": a11yDescription }}
 				aria-invalid={error ? "true" : undefined}
-				disabled={nodeProps.isValid === false}
 				class="border-kui-light-gray-400 bg-kui-light-bg text-kui-light-gray-1000 dark:border-kui-dark-gray-400 dark:bg-kui-dark-bg dark:text-kui-dark-gray-1000 min-h-24 w-full rounded-md border px-3 py-2"
 				oninput={event => writeBinding(nodeProps.value, event.currentTarget.value)}></textarea>
 			{#if error}<span class="text-kui-light-red-800 dark:text-kui-dark-red-800">{error}</span
@@ -411,7 +410,6 @@
 					? "password"
 					: "text"}
 			{error}
-			disabled={nodeProps.isValid === false}
 			aria-label={a11yLabel}
 			aria-description={a11yDescription}
 			oninput={event => writeBinding(nodeProps.value, event.currentTarget.value)}
@@ -419,16 +417,25 @@
 	{/if}
 {:else if node.type === "CheckBox"}
 	{@const checked = resolved(nodeProps.value) === true}
-	<Checkbox
-		{checked}
-		disabled={nodeProps.isValid === false}
-		aria-label={a11yLabel}
-		aria-description={a11yDescription}
-		onchange={event => writeBinding(nodeProps.value, event.currentTarget.checked)}
-	>
-		{textValue(nodeProps.label)}
-	</Checkbox>
+	{@const error = validationError()}
+	<div data-a2ui-component="CheckBox" data-a2ui-id={node.componentId} class="w-full">
+		<Checkbox
+			{checked}
+			aria-label={a11yLabel}
+			aria-description={a11yDescription}
+			aria-invalid={error ? "true" : undefined}
+			onchange={event => writeBinding(nodeProps.value, event.currentTarget.checked)}
+		>
+			{textValue(nodeProps.label)}
+		</Checkbox>
+		{#if error}
+			<p class="text-kui-light-red-900 dark:text-kui-dark-red-900 mt-2 text-sm" role="alert">
+				{error}
+			</p>
+		{/if}
+	</div>
 {:else if node.type === "ChoicePicker"}
+	{@const choiceError = validationError()}
 	<div data-a2ui-component="ChoicePicker" data-a2ui-id={node.componentId} class="w-full">
 		{#if choiceFilterable}
 			<div class="mb-3">
@@ -446,9 +453,9 @@
 			showLabel={Boolean(choiceLabel)}
 			listClassName="flex-col gap-2"
 			value={choiceMultiple ? choiceSelected : (choiceSelected[0] ?? "")}
-			disabled={nodeProps.isValid === false}
 			aria-label={a11yLabel || choiceLabel || undefined}
 			{...{ "aria-description": a11yDescription }}
+			aria-invalid={choiceError ? "true" : undefined}
 			onchange={value => handleChoiceChange(value, choiceMultiple, nodeProps.value)}
 		>
 			{#each visibleChoiceOptions as option (option.value)}
@@ -459,6 +466,11 @@
 				/>
 			{/each}
 		</ChoiceboxGroup>
+		{#if choiceError}
+			<p class="text-kui-light-red-900 dark:text-kui-dark-red-900 mt-2 text-sm" role="alert">
+				{choiceError}
+			</p>
+		{/if}
 	</div>
 {:else if node.type === "Slider"}
 	{@const min =
@@ -476,6 +488,7 @@
 		nodeProps.steps >= 1
 			? nodeProps.steps
 			: undefined}
+	{@const sliderError = validationError()}
 	<div
 		data-a2ui-component="Slider"
 		data-a2ui-id={node.componentId}
@@ -488,11 +501,15 @@
 			{min}
 			{max}
 			step={steps ? (max - min) / steps : "any"}
-			disabled={nodeProps.isValid === false}
 			aria-label={a11yLabel || undefined}
 			aria-description={a11yDescription}
 			onValueChange={values => writeBinding(nodeProps.value, values[0] ?? value)}
 		/>
+		{#if sliderError}
+			<p class="text-kui-light-red-900 dark:text-kui-dark-red-900 mt-2 text-sm" role="alert">
+				{sliderError}
+			</p>
+		{/if}
 	</div>
 {:else if node.type === "DateTimeInput"}
 	{@const mode = resolveDateTimeMode(
@@ -512,7 +529,7 @@
 			label={textValue(nodeProps.label) || undefined}
 			min={dateTimeInputBound(resolved(nodeProps.min), mode)}
 			max={dateTimeInputBound(resolved(nodeProps.max), mode)}
-			disabled={nodeProps.isValid === false}
+			error={validationError()}
 			aria-label={a11yLabel}
 			aria-description={a11yDescription}
 			oninput={event =>

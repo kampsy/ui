@@ -10,6 +10,7 @@ import {
 	createA2UIProcessor,
 	KAMPSY_A2UI_CATALOG_ID,
 	KAMPSY_A2UI_COMPONENTS,
+	KAMPSY_A2UI_FUNCTIONS,
 } from "./index.js"
 
 describe("kampsy A2UI v1 catalog", () => {
@@ -21,6 +22,9 @@ describe("kampsy A2UI v1 catalog", () => {
 			},
 		})
 		expect(processor.catalogs[0].components.size).toBe(KAMPSY_A2UI_COMPONENTS.length)
+		expect([...processor.catalogs[0].functions.keys()].sort()).toEqual(
+			[...KAMPSY_A2UI_FUNCTIONS].sort(),
+		)
 
 		processor.processMessages({
 			version: "1.0",
@@ -50,6 +54,15 @@ describe("kampsy A2UI v1 catalog", () => {
 						component: "TextField",
 						label: "Name",
 						value: { "@path": "/name" },
+						"@checks": [
+							{
+								condition: {
+									"@call": "required",
+									args: { value: { "@path": "/name" } },
+								},
+								message: "Name is required.",
+							},
+						],
 					},
 					{ id: "submitLabel", component: "Text", text: "Submit" },
 					{
@@ -77,6 +90,15 @@ describe("kampsy A2UI v1 catalog", () => {
 						max: 1000,
 						steps: 20,
 						value: { "@path": "/budget" },
+						"@checks": [
+							{
+								condition: {
+									"@call": "numeric",
+									args: { value: { "@path": "/budget" }, min: 0, max: 1000 },
+								},
+								message: "Budget must be between 0 and 1000.",
+							},
+						],
 					},
 					{
 						id: "launchDate",
@@ -121,7 +143,7 @@ describe("kampsy A2UI v1 catalog", () => {
 				],
 				dataModel: {
 					greeting: "Welcome",
-					name: "Ada",
+					name: "",
 					preference: ["email"],
 					budget: 250,
 					launchDate: "2026-12-08",
@@ -149,10 +171,16 @@ describe("kampsy A2UI v1 catalog", () => {
 			"Icon",
 		])
 		expect(getValue(children[0].props).text).toMatchObject({ value: "Welcome" })
+		const invalidName = getValue(children[1].props)
+		expect(invalidName.isValid).toBe(false)
+		expect(invalidName.validationErrors).toEqual(["Name is required."])
 		const inputValue = getValue(children[1].props).value
 		expect(inputValue).toBeInstanceOf(WritableBinding)
 		;(inputValue as WritableBinding<string>).set("Grace")
 		expect(surface!.dataModel.get("/name")).toBe("Grace")
+		const validName = getValue(children[1].props)
+		expect(validName.isValid).toBe(true)
+		expect(validName.validationErrors ?? []).toEqual([])
 
 		const action = getValue(children[3].props).action as () => Promise<void>
 		await action()
@@ -189,6 +217,19 @@ describe("kampsy A2UI v1 catalog", () => {
 		})
 		expect(surface!.dataModel.get("/budget")).toBe(750)
 		expect((getValue(children[5].props).value as WritableBinding<number>).value).toBe(750)
+		expect(getValue(children[5].props).isValid).toBe(true)
+
+		processor.processMessages({
+			version: "1.0",
+			updateDataModel: {
+				surfaceId: "test-surface",
+				path: "/budget",
+				value: 1500,
+			},
+		})
+		const invalidBudget = getValue(children[5].props)
+		expect(invalidBudget.isValid).toBe(false)
+		expect(invalidBudget.validationErrors).toEqual(["Budget must be between 0 and 1000."])
 
 		const tabs = getValue(children[7].props).tabs as Array<{
 			title: unknown

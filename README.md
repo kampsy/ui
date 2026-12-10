@@ -57,7 +57,9 @@ The initial catalog supports `Text`, `Image`, `Row`, `Column`, `List`, `Card`,
 `DateTimeInput`, `Tabs`, `Modal`, and `Icon`. It deliberately supports a
 focused subset rather than claiming full A2UI Basic Catalog compatibility. Its
 component schemas are adapted from the A2UI Basic Catalog, Copyright Google LLC,
-under Apache-2.0.
+under Apache-2.0. Validation supports the `required`, `length`, `numeric`,
+`email`, and `regex` checks through `@checks`, with errors rendered on the
+mapped form controls.
 
 ## Contributing
 

@@ -287,8 +287,10 @@
 		<p
 			class="text-kui-light-gray-900 dark:text-kui-dark-gray-900 mt-4 text-[16px] leading-6 font-normal"
 		>
-			This is a focused kampsy catalog, not full A2UI Basic Catalog compatibility. Catalog
-			functions, validation checks, custom icon SVG paths, Video, and AudioPlayer are not
+			Validation is supported through <code>@checks</code> with the
+			<code>required</code>, <code>length</code>, <code>numeric</code>, <code>email</code>, and
+			<code>regex</code> rules. Errors render on TextField, CheckBox, ChoicePicker, Slider, and DateTimeInput.
+			Catalog functions beyond those checks, custom icon SVG paths, Video, and AudioPlayer are not
 			supported.
 		</p>
 	</Row>

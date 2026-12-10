@@ -3,5 +3,6 @@ export { createA2UIProcessor, type CreateA2UIProcessorOptions } from "./processo
 export {
 	KAMPSY_A2UI_CATALOG_ID,
 	KAMPSY_A2UI_COMPONENTS,
+	KAMPSY_A2UI_FUNCTIONS,
 	kampsyA2UICatalog,
 } from "./catalog.js"
