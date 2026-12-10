@@ -8,7 +8,6 @@ export interface InputProps extends Omit<
 	HTMLInputAttributes,
 	"class" | "value" | "prefix" | "size"
 > {
-	"aria-description"?: string
 	class?: ClassValue
 	value?: string
 	label?: string

@@ -45,8 +45,7 @@
 			class="text-kui-light-gray-900 dark:text-kui-dark-gray-900 text-[16px] leading-6 font-normal tracking-normal first-letter:capitalize lg:text-[20px] lg:leading-7.5 lg:tracking-[-0.33px]"
 		>
 			Give your AI assistant deep knowledge of kampsy-ui — Geist-inspired Svelte 5 components,
-			kui tokens, snippet patterns, and the A2UI v1.0 renderer — so it generates correct code
-			on the first try.
+			kui tokens, and snippet patterns — so it generates correct code on the first try.
 		</p>
 	</Row>
 {/snippet}
@@ -134,13 +133,6 @@
 					".dark",
 				)}
 				toggle via {@render roundedCode("ThemeSwitcher")}. Tailwind v4 only.
-			</li>
-			<li
-				class="[&_strong]:text-kui-light-gray-1000 dark:[&_strong]:text-kui-dark-gray-1000 text-kui-light-gray-900 dark:text-kui-dark-gray-900 ml-6 leading-6 [&_strong]:font-medium"
-			>
-				<strong>A2UI integration</strong> — setup for the optional
-				{@render roundedCode("kampsy-ui/a2ui")} renderer, the focused v1.0 catalog, event actions,
-				data-path bindings, supported validation checks, and its intentional limitations.
 			</li>
 			<li
 				class="[&_strong]:text-kui-light-gray-1000 dark:[&_strong]:text-kui-dark-gray-1000 text-kui-light-gray-900 dark:text-kui-dark-gray-900 ml-6 leading-6 [&_strong]:font-medium"

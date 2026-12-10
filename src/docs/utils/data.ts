@@ -1,5 +1,4 @@
 import AiSparkles from "$lib/icons/ai-sparkles.svelte"
-import GridSquare from "$lib/icons/grid-square.svelte"
 import type { AsideT } from "../../docs/ui/types.ts"
 
 export const asideData: Array<AsideT> = [
@@ -48,40 +47,40 @@ export const asideData: Array<AsideT> = [
 	},
 	{
 		title: {
-			name: "integrations",
-		},
-		ul: [
-			{
-				name: "a2ui",
-				url: "/a2ui",
-				badge: {
-					name: "new",
-					variant: "green",
-					icon: GridSquare,
-				},
-			},
-		],
-	},
-	{
-		title: {
 			name: "components",
 		},
 		ul: [
 			{
 				name: "avatar",
 				url: "/avatar",
+				badge: {
+					name: "updated",
+					variant: "purple",
+				},
 			},
 			{
 				name: "badge",
 				url: "/badge",
+				badge: {
+					name: "updated",
+					variant: "purple",
+				},
 			},
 			{
 				name: "banner",
 				url: "/banner",
+				badge: {
+					name: "new",
+					variant: "green",
+				},
 			},
 			{
 				name: "button",
 				url: "/button",
+				badge: {
+					name: "updated",
+					variant: "purple",
+				},
 			},
 			{
 				name: "calendar",
@@ -90,10 +89,18 @@ export const asideData: Array<AsideT> = [
 			{
 				name: "checkbox",
 				url: "/checkbox",
+				badge: {
+					name: "updated",
+					variant: "purple",
+				},
 			},
 			{
 				name: "choicebox",
 				url: "/choicebox",
+				badge: {
+					name: "updated",
+					variant: "purple",
+				},
 			},
 			{
 				name: "collapse",
@@ -102,6 +109,10 @@ export const asideData: Array<AsideT> = [
 			{
 				name: "copy button",
 				url: "/copy-button",
+				badge: {
+					name: "new",
+					variant: "green",
+				},
 			},
 			{
 				name: "description",
@@ -118,6 +129,10 @@ export const asideData: Array<AsideT> = [
 			{
 				name: "input",
 				url: "/input",
+				badge: {
+					name: "updated",
+					variant: "purple",
+				},
 			},
 			{
 				name: "keyboard input",
@@ -130,6 +145,10 @@ export const asideData: Array<AsideT> = [
 			{
 				name: "modal",
 				url: "/modal",
+				badge: {
+					name: "updated",
+					variant: "purple",
+				},
 			},
 			{
 				name: "note",
@@ -154,6 +173,10 @@ export const asideData: Array<AsideT> = [
 			{
 				name: "search input",
 				url: "/search-input",
+				badge: {
+					name: "new",
+					variant: "green",
+				},
 			},
 			{
 				name: "select",
@@ -166,10 +189,6 @@ export const asideData: Array<AsideT> = [
 			{
 				name: "skeleton",
 				url: "/skeleton",
-			},
-			{
-				name: "slider",
-				url: "/slider",
 				badge: {
 					name: "new",
 					variant: "green",
@@ -218,6 +237,10 @@ export const asideData: Array<AsideT> = [
 			{
 				name: "toast",
 				url: "/toast",
+				badge: {
+					name: "new",
+					variant: "green",
+				},
 			},
 			{
 				name: "toggle",

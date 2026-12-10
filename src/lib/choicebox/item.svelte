@@ -37,7 +37,7 @@
 		type: "radio" | "checkbox"
 		disabledParent: boolean
 		get: () => string | Array<string>
-		set: (value: string | Array<string>, emitChange?: boolean) => void
+		set: (value: string | Array<string>) => void
 	}>("choicebox")
 
 	const unique = $props.id()

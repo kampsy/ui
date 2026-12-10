@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { randomString } from "$lib/utils/random.js"
-	import { setContext, untrack, type Snippet } from "svelte"
+	import { setContext, type Snippet } from "svelte"
 	import type { HTMLFieldsetAttributes } from "svelte/elements"
-	import { createGroupState, normalizeGroupValue, sameGroupValue } from "./group.svelte.js"
+	import { createGroupState } from "./group.svelte.js"
 	import { groupRootBase, listBase, resolveGroupLabelClass } from "./styles.js"
 
 	interface Props extends Omit<HTMLFieldsetAttributes, "onchange"> {
@@ -30,7 +30,7 @@
 	}: Props = $props()
 
 	const groupState = createGroupState({
-		selected: value,
+		selected: "",
 		name: randomString(8),
 		get type() {
 			return type
@@ -47,33 +47,8 @@
 		return [resolveGroupLabelClass({ disabled }), !showLabel && "sr-only"]
 	})
 
-	let lastExternalValue: string | Array<string> | undefined
-
 	$effect(() => {
-		const next = normalizeGroupValue(type, value)
-		if (sameGroupValue(next, lastExternalValue)) return
-		lastExternalValue = next
-
-		if (
-			!sameGroupValue(
-				next,
-				untrack(() => groupState.get()),
-			)
-		) {
-			groupState.set(next, false)
-		}
-	})
-
-	$effect(() => {
-		const current = groupState.get()
-		if (
-			!sameGroupValue(
-				current,
-				untrack(() => value),
-			)
-		) {
-			value = current
-		}
+		value = groupState.get()
 	})
 </script>
 

@@ -76,7 +76,7 @@
 {#snippet prevAndNext()}
 	<Row bottomLine={false}>
 		<Pagination
-			previous={{ title: "slider", href: "/slider" }}
+			previous={{ title: "skeleton", href: "/skeleton" }}
 			next={{ title: "snippet", href: "/snippet" }}
 		/>
 	</Row>
