@@ -64,6 +64,14 @@ test("renders an interactive A2UI v1.0 surface with kampsy components", async ({
 	await topicFilter.fill("")
 	await expect(topics.getByRole("checkbox", { name: "Product" })).toBeChecked()
 
+	const topicsError = page.getByText("Select at least one topic.", { exact: true })
+	await topics.getByText("Product", { exact: true }).click()
+	await topics.getByText("Design", { exact: true }).click()
+	await expect(topicsError).toBeVisible()
+	await topics.getByText("Product", { exact: true }).click()
+	await topics.getByText("Design", { exact: true }).click()
+	await expect(topicsError).toHaveCount(0)
+
 	const budget = page
 		.locator('[data-a2ui-id="budget"]')
 		.getByRole("slider", { name: "Monthly budget", exact: true })
@@ -74,7 +82,12 @@ test("renders an interactive A2UI v1.0 surface with kampsy components", async ({
 
 	const launchDate = page.getByLabel("Launch date")
 	await expect(launchDate).toHaveValue("2026-12-08")
+	const launchDateError = page.getByText("Choose a launch date.", { exact: true })
+	await expect(launchDateError).toHaveCount(0)
+	await launchDate.fill("")
+	await expect(launchDateError).toBeVisible()
 	await launchDate.fill("2026-12-20")
+	await expect(launchDateError).toHaveCount(0)
 
 	const moreInfo = page.locator('[data-a2ui-id="moreInfo"]')
 	const notificationsTab = moreInfo.getByRole("tab", { name: "Notifications" })

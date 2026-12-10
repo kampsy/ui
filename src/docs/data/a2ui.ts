@@ -86,7 +86,13 @@ export const a2uiCreateSurfaceJson = `{
 					{ "label": "Engineering", "value": "engineering" },
 					{ "label": "Design", "value": "design" }
 				],
-				"value": { "@path": "/topics" }
+				"value": { "@path": "/topics" },
+				"@checks": [
+					{
+						"condition": { "@call": "required", "args": { "value": { "@path": "/topics" } } },
+						"message": "Select at least one topic."
+					}
+				]
 			},
 			{
 				"id": "budget",
@@ -102,7 +108,13 @@ export const a2uiCreateSurfaceJson = `{
 				"component": "DateTimeInput",
 				"label": "Launch date",
 				"enableDate": true,
-				"value": { "@path": "/launchDate" }
+				"value": { "@path": "/launchDate" },
+				"@checks": [
+					{
+						"condition": { "@call": "required", "args": { "value": { "@path": "/launchDate" } } },
+						"message": "Choose a launch date."
+					}
+				]
 			},
 			{
 				"id": "moreInfo",

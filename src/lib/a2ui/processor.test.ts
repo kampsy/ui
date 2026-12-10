@@ -46,6 +46,10 @@ describe("kampsy A2UI v1 catalog", () => {
 							"moreInfo",
 							"help",
 							"statusIcon",
+							"avatar",
+							"featureList",
+							"rule",
+							"terms",
 						],
 					},
 					{ id: "greeting", component: "Text", text: { "@path": "/greeting" } },
@@ -140,6 +144,26 @@ describe("kampsy A2UI v1 catalog", () => {
 						text: "Send us a message and we will reply within one business day.",
 					},
 					{ id: "statusIcon", component: "Icon", name: "notifications" },
+					{
+						id: "avatar",
+						component: "Image",
+						url: "https://example.com/avatar.png",
+						description: "Avatar",
+					},
+					{
+						id: "featureList",
+						component: "List",
+						children: ["featureText"],
+						direction: "horizontal",
+					},
+					{ id: "featureText", component: "Text", text: "Feature" },
+					{ id: "rule", component: "Divider", axis: "vertical" },
+					{
+						id: "terms",
+						component: "CheckBox",
+						label: "Accept terms",
+						value: { "@path": "/terms" },
+					},
 				],
 				dataModel: {
 					greeting: "Welcome",
@@ -147,6 +171,7 @@ describe("kampsy A2UI v1 catalog", () => {
 					preference: ["email"],
 					budget: 250,
 					launchDate: "2026-12-08",
+					terms: false,
 				},
 			},
 		})
@@ -169,6 +194,10 @@ describe("kampsy A2UI v1 catalog", () => {
 			"Tabs",
 			"Modal",
 			"Icon",
+			"Image",
+			"List",
+			"Divider",
+			"CheckBox",
 		])
 		expect(getValue(children[0].props).text).toMatchObject({ value: "Welcome" })
 		const invalidName = getValue(children[1].props)
@@ -245,6 +274,18 @@ describe("kampsy A2UI v1 catalog", () => {
 
 		const icon = getValue(children[9].props)
 		expect(icon.name).toMatchObject({ value: "notifications" })
+
+		expect(getValue(children[10].props).url).toMatchObject({
+			value: "https://example.com/avatar.png",
+		})
+		const listChildren = getValue(children[11].props).children as ComponentNode[]
+		expect(listChildren).toHaveLength(1)
+		expect(listChildren[0].type).toBe("Text")
+		expect(getValue(children[12].props).axis).toBe("vertical")
+		const terms = getValue(children[13].props).value as WritableBinding<boolean>
+		expect(terms).toBeInstanceOf(WritableBinding)
+		terms.set(true)
+		expect(surface!.dataModel.get("/terms")).toBe(true)
 
 		processor.processMessages({
 			version: "1.0",
