@@ -245,16 +245,22 @@
 	{/if}
 {/snippet}
 
-{#snippet renderChildren(children: ComponentNode[])}
+{#snippet renderChildren(
+	children: ComponentNode[],
+	activate: (() => void) | undefined = undefined,
+)}
 	{#each children as child (child.instanceId)}
-		<A2UINode node={child} {inheritTextColor} />
+		<A2UINode node={child} {inheritTextColor} onActivate={activate} />
 	{/each}
 {/snippet}
 
-{#snippet renderListChildren(children: ComponentNode[])}
+{#snippet renderListChildren(
+	children: ComponentNode[],
+	activate: (() => void) | undefined = undefined,
+)}
 	{#each children as child (child.instanceId)}
 		<div role="listitem">
-			<A2UINode node={child} {inheritTextColor} />
+			<A2UINode node={child} {inheritTextColor} onActivate={activate} />
 		</div>
 	{/each}
 {/snippet}
@@ -318,7 +324,7 @@
 		aria-description={a11yDescription}
 		aria-live={accessibility?.live}
 	>
-		{@render renderChildren(childNodes(nodeProps.children))}
+		{@render renderChildren(childNodes(nodeProps.children), onActivate)}
 	</Layout.Row>
 {:else if node.type === "Column"}
 	<Layout.Column
@@ -330,7 +336,7 @@
 		aria-description={a11yDescription}
 		aria-live={accessibility?.live}
 	>
-		{@render renderChildren(childNodes(nodeProps.children))}
+		{@render renderChildren(childNodes(nodeProps.children), onActivate)}
 	</Layout.Column>
 {:else if node.type === "List"}
 	<Layout.List
@@ -341,7 +347,7 @@
 		aria-description={a11yDescription}
 		aria-live={accessibility?.live}
 	>
-		{@render renderListChildren(childNodes(nodeProps.children))}
+		{@render renderListChildren(childNodes(nodeProps.children), onActivate)}
 	</Layout.List>
 {:else if node.type === "Card"}
 	<Layout.Card
@@ -351,7 +357,7 @@
 		aria-description={a11yDescription}
 		aria-live={accessibility?.live}
 	>
-		{@render renderChild(childNode(nodeProps.child), inheritTextColor)}
+		{@render renderChild(childNode(nodeProps.child), inheritTextColor, onActivate)}
 	</Layout.Card>
 {:else if node.type === "Divider"}
 	<Layout.Divider

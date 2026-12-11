@@ -133,6 +133,12 @@ describe("kampsy A2UI v1 catalog", () => {
 					},
 					{
 						id: "helpTrigger",
+						component: "Row",
+						align: "start",
+						children: ["helpTriggerButton"],
+					},
+					{
+						id: "helpTriggerButton",
 						component: "Button",
 						child: "helpTriggerLabel",
 						action: { event: { name: "helpRequested" } },
@@ -269,7 +275,10 @@ describe("kampsy A2UI v1 catalog", () => {
 		expect(tabs[0].child.type).toBe("Text")
 
 		const modal = getValue(children[8].props)
-		expect((modal.trigger as ComponentNode).type).toBe("Button")
+		const modalTrigger = modal.trigger as ComponentNode
+		expect(modalTrigger.type).toBe("Row")
+		const modalTriggerChildren = getValue(modalTrigger.props).children as ComponentNode[]
+		expect(modalTriggerChildren[0].type).toBe("Button")
 		expect((modal.content as ComponentNode).type).toBe("Text")
 
 		const icon = getValue(children[9].props)

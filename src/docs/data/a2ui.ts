@@ -133,6 +133,12 @@ export const a2uiCreateSurfaceJson = `{
 			{ "id": "help", "component": "Modal", "trigger": "helpTrigger", "content": "helpContent" },
 			{
 				"id": "helpTrigger",
+				"component": "Row",
+				"align": "start",
+				"children": ["helpTriggerButton"]
+			},
+			{
+				"id": "helpTriggerButton",
 				"component": "Button",
 				"variant": "borderless",
 				"child": "helpTriggerLabel",
