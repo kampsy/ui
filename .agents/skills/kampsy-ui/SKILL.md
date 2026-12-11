@@ -1,6 +1,6 @@
 ---
 name: kampsy-ui
-description: Consumer guide to build UIs with kampsy-ui (Svelte 5 + Tailwind v4, Geist-inspired). Use when installing kampsy-ui, picking components, or scaffolding pages/forms/dashboards in a consumer SvelteKit app. Covers setup with auto-install, 30+ components, kui tokens, snippet APIs, compound patterns, and Toast feedback.
+description: Consumer guide to build UIs with kampsy-ui (Svelte 5 + Tailwind v4, Geist-inspired). Use when installing kampsy-ui, picking components, or scaffolding pages/forms/dashboards in a consumer SvelteKit app. Covers setup with auto-install, 30+ components, kui tokens, snippet APIs, compound patterns, Toast feedback, and the A2UI v1.0 renderer for agent-generated interfaces.
 ---
 
 # kampsy-ui — Build UIs as a Consumer
@@ -13,6 +13,7 @@ Trigger when the user asks to:
 - `use kampsy-ui`, `add kampsy-ui`, `install kampsy-ui`
 - build any UI with `Button`, `Input`, `Modal`, `Table`, `Select`, `Tabs`, `Badge`, `Note`, `Toast`, `Avatar`, etc.
 - scaffold a form, dashboard, auth page, settings page, or data list
+- render agent-generated **A2UI** surfaces, add A2UI to a SvelteKit app, or connect an agent to kampsy-ui
 - fix missing `kui-*` styles / dark mode / Tailwind purge issues
 
 If the task is Svelte syntax (`$state`, `$derived`, snippets), delegate to `svelte-code-writer` after finishing kampsy-ui wiring.
@@ -61,7 +62,14 @@ If the task is Svelte syntax (`$state`, `$derived`, snippets), delegate to `svel
 
 5. **Peer check:** `svelte` must be `^5.45.6` (`package.json` peer). If not, warn: "kampsy-ui requires Svelte 5".
 
-Reference: `kampsy-ui` exports `"."` → `dist/index.js`, `"./icons"` → `dist/icons`, `"./theme.css"` → `src/theme.css`.
+6. **A2UI only:** if the task asks for agent-generated interfaces or A2UI, also install the peer dependency:
+   ```bash
+   pnpm add @a2ui/web_core
+   # npm fallback: npm i @a2ui/web_core
+   ```
+   Import the renderer from `kampsy-ui/a2ui`, not from the main entry point. See `references/a2ui.md`.
+
+Reference: `kampsy-ui` exports `"."` → `dist/index.js`, `"./icons"` → `dist/icons`, `"./a2ui"` → `dist/a2ui`, `"./theme.css"` → `src/theme.css`.
 
 ### Step 2 — Pick the right component
 
@@ -86,6 +94,7 @@ Reference: `kampsy-ui` exports `"."` → `dist/index.js`, `"./icons"` → `dist/
 | Choice / radio | `Choicebox` , `Toggle` | `import * as Choicebox from 'kampsy-ui'` |
 | Feedback / callout | `Note` `Banner` `Badge` `Toast` | `import { Badge, Banner, Toaster, toast } from 'kampsy-ui'` ; `import Note from 'kampsy-ui'` |
 | Overlay / dialog | `Modal` | `import * as Modal from 'kampsy-ui'` |
+| Agent-generated UI | A2UI renderer | `import { createA2UIProcessor, Renderer } from 'kampsy-ui/a2ui'` |
 | Disclosure | `Collapse` | `import * as Collapse from 'kampsy-ui'` |
 | Navigation | `Tabs` `Menu` | `import Tabs from 'kampsy-ui'` ; `import * as Menu from 'kampsy-ui'` |
 | Data | `Table` `Pagination` `EmptyState` | `import * as Table from 'kampsy-ui'` |
@@ -249,6 +258,45 @@ Reference: `kampsy-ui` exports `"."` → `dist/index.js`, `"./icons"` → `dist/
 
 Full copy-paste recipes (auth, dashboard, settings) → `references/recipes.md`.
 
+#### A2UI surfaces (agent-generated interfaces)
+
+Use A2UI when an agent sends structured UI messages rather than HTML/code. Install `@a2ui/web_core` first, then import from `kampsy-ui/a2ui`.
+
+```svelte
+<script lang="ts">
+  import { onDestroy } from 'svelte';
+  import {
+    createA2UIProcessor,
+    KAMPSY_A2UI_CATALOG_ID,
+    Renderer,
+  } from 'kampsy-ui/a2ui';
+
+  const processor = createA2UIProcessor({
+    outboundListener: message => sendToAgent(message), // your SSE/WebSocket transport
+    unifiedOutbound: true,
+  });
+
+  // Feed JSON messages received from the agent into the processor.
+  function onAgentMessage(raw: string) {
+    processor.processMessages(JSON.parse(raw));
+  }
+
+  onDestroy(() => processor.dispose());
+</script>
+
+<Renderer {processor} surfaceId="main" />
+```
+
+Rules:
+- Use `KAMPSY_A2UI_CATALOG_ID` when creating surfaces; do not substitute the full A2UI Basic Catalog.
+- The catalog is a focused subset: `Text`, `Image`, `Icon`, `Row`, `Column`, `List`, `Card`, `Divider`, `Button`, `TextField`, `CheckBox`, `ChoicePicker`, `Slider`, `DateTimeInput`, `Tabs`, and `Modal`.
+- Validation supports `required`, `length`, `numeric`, `email`, and `regex` via `@checks`.
+- Do not use custom icon SVG paths, `Video`, `AudioPlayer`, or catalog functions beyond those checks.
+- Editable components bind to data paths (`{ "@path": "/name" }`); buttons use event actions.
+- Let the host app own transport, auth, and data persistence; the renderer only renders allowlisted surfaces.
+
+Full integration details → `references/a2ui.md`. Compatibility reference → `https://ui.kampsy.xyz/a2ui#supported-components`.
+
 ### Step 4 — Validate (minimal)
 
 1. Ensure CSS wiring (§1.4) still present.
@@ -285,6 +333,7 @@ npx @sveltejs/mcp get-documentation "$state,$derived,$effect,snippets"
 ## References
 
 - Full component catalog → `references/components.md`
+- A2UI v1.0 renderer + catalog integration → `references/a2ui.md`
 - Design tokens (all `kui-*` scales) → `references/tokens.md`
 - Copy-paste page recipes → `references/recipes.md`
 - Svelte 5 syntax → `svelte-code-writer` skill

@@ -10,27 +10,54 @@
  * @param {boolean} initial.disabledParent whether the Choicebox.Group is disabled
  * @returns {Object} an object with a getter and setter for the selected value of the Choicebox.Group
  */
+export function normalizeGroupValue(
+	type: "radio" | "checkbox",
+	value: string | Array<string> | undefined,
+): string | Array<string> {
+	if (type === "checkbox") {
+		if (Array.isArray(value)) return [...value]
+		return value ? [value] : []
+	}
+
+	if (Array.isArray(value)) return value[0] ?? ""
+	return value ?? ""
+}
+
+export function sameGroupValue(
+	a: string | Array<string> | undefined,
+	b: string | Array<string> | undefined,
+): boolean {
+	if (Array.isArray(a) && Array.isArray(b)) {
+		return a.length === b.length && a.every((value, index) => value === b[index])
+	}
+	return a === b
+}
+
 export function createGroupState(initial: {
-	selected: string | Array<string>
+	selected: string | Array<string> | undefined
 	name: string
 	type: "radio" | "checkbox"
 	disabledParent: boolean
 	onchange?: (value: string | Array<string>) => void
 }) {
-	let selected = $state(initial.selected)
+	let selected = $state(normalizeGroupValue(initial.type, initial.selected))
 
 	function get() {
 		return selected
 	}
-	function set(value: string | Array<string>) {
+	function set(value: string | Array<string>, emitChange = true) {
 		selected = value
-		initial.onchange?.(value)
+		if (emitChange) initial.onchange?.(value)
 	}
 
 	return {
 		name: initial.name,
-		type: initial.type,
-		disabledParent: initial.disabledParent,
+		get type() {
+			return initial.type
+		},
+		get disabledParent() {
+			return initial.disabledParent
+		},
 		get,
 		set,
 	}

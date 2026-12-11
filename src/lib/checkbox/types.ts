@@ -6,6 +6,7 @@ import type { ClassValue, HTMLInputAttributes } from "svelte/elements"
  * (Geist-aligned API).
  */
 export interface CheckboxProps extends Omit<HTMLInputAttributes, "type" | "children"> {
+	"aria-description"?: string
 	class?: ClassValue
 	checked?: boolean
 	indeterminate?: boolean
